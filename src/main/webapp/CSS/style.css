@@ -1,0 +1,164 @@
+@charset "UTF-8";
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #F8FAFC;
+    font-family: Arial, sans-serif;
+}
+
+.custom-header {
+    background-color: #0F172A;
+}
+
+.logo {
+    color: white;
+    font-weight: bold;
+}
+
+.logo span {
+    color: #F97316;
+}
+
+nav a {
+    text-decoration: none;
+    color: white;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+nav a:hover {
+    color: #F97316;
+}
+
+.register-btn {
+    background-color: #F97316;
+    color: #0F172A;
+    font-weight: bold;
+    border-radius: 6px;
+}
+
+.register-btn:hover {
+    background-color: #EA580C;
+    color: #0F172A;
+}
+
+/* Hero Section */
+
+.hero-section {
+    background: linear-gradient(120deg, #0F172A, #1E293B);
+    padding: 100px 0;
+    color: white;
+}
+
+.hero-label {
+    color: #F97316;
+    font-weight: bold;
+    letter-spacing: 3px;
+    font-size: 14px;
+}
+
+.hero-heading {
+    font-size: 72px;
+    font-weight: bold;
+    line-height: 1.1;
+}
+
+.hero-heading span {
+    color: #F97316;
+}
+
+.hero-description {
+    color: #CBD5E1;
+    font-size: 19px;
+    margin-top: 20px;
+    max-width: 500px;
+}
+
+.explore-btn {
+    background-color: #F97316;
+    color: #0F172A;
+    font-weight: bold;
+    border-radius: 8px;
+}
+
+.explore-btn:hover {
+    background-color: #FB923C;
+    color: #0F172A;
+}
+
+/* Featured Auction */
+
+.auction-preview {
+    background-color: white;
+    color: #0F172A;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+}
+
+.live-badge {
+    background-color: #DCFCE7;
+    color: #15803D;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.bid-price {
+    color: #C2410C;
+    font-weight: bold;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 768px) {
+
+    .hero-section {
+        padding: 60px 0;
+    }
+
+    .hero-heading {
+        font-size: 45px;
+    }
+
+    .hero-description {
+        font-size: 16px;
+    }
+}
+
+/* Category Section */
+
+.category-section {
+    background-color: #F8FAFC;
+}
+
+.category-section h2 {
+    color: #0F172A;
+    font-weight: bold;
+}
+
+.category-box {
+    background-color: white;
+    border: 1px solid #E2E8F0;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    transition: 0.3s;
+    height: 100%;
+    overflow-wrap: anywhere;
+}
+
+.category-box h5 {
+    color: #1E293B;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.category-box:hover {
+    background-color: #0F172A;
+    transform: translateY(-5px);
+}
+
+.category-box:hover h5 {
+    color: #F97316;
+}
