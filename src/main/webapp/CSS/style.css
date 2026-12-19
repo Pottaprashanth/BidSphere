@@ -309,3 +309,87 @@ nav a:hover {
     margin-top: 30px;
     margin-bottom: 20px;
 }
+
+/* Registration Page */
+
+.register-section {
+    background: linear-gradient(135deg, #F8FAFC, #E2E8F0);
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+}
+
+.register-box {
+    border-top: 5px solid #F97316;
+    transition: 0.3s;
+}
+
+.register-box h2 {
+    color: #0F172A;
+    font-weight: bold;
+}
+
+.register-box .form-label {
+    color: #1E293B;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.register-box .form-control {
+    padding: 12px 15px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+.register-box .form-control:focus {
+    border-color: #F97316;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+}
+
+.register-box .form-control::placeholder {
+    color: #64748B;
+    font-size: 14px;
+}
+
+.register-box .register-btn {
+    background-color: #F97316;
+    color: #0F172A;
+    font-size: 17px;
+    font-weight: bold;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.register-box .register-btn:hover {
+    background-color: #FB923C;
+    transform: translateY(-2px);
+}
+
+.register-box a {
+    color: #C2410C;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.register-box a:hover {
+    text-decoration: underline;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 576px) {
+
+    .register-section {
+        min-height: auto;
+    }
+
+    .register-box h2 {
+        font-size: 26px;
+    }
+
+    .register-box .form-control {
+        font-size: 16px;
+    }
+}

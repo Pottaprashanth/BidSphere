@@ -31,9 +31,12 @@
                     Login
                 </button>
 
-                <button class="btn register-btn" disabled>
-                    Register
-                </button>
+                <a href="${pageContext.request.contextPath}/register.jsp"
+   class="btn register-btn">
+
+    Register
+
+</a>
 
             </div>
 
