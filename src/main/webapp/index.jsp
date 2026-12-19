@@ -114,7 +114,9 @@
 <%
     pageContext.include("/categories");
 %>
-
+<%@ include file="includes/featuredAuctions.jsp" %>
+    <%@ include file="includes/howitworks.jsp" %>
+        <%@ include file="includes/footer.jsp" %>
 </body>
 
 </html>

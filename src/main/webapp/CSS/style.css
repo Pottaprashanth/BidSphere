@@ -162,3 +162,150 @@ nav a:hover {
 .category-box:hover h5 {
     color: #F97316;
 }
+
+/* Featured Auctions */
+
+.featured-section {
+    background-color: #F1F5F9;
+}
+
+.featured-section h2 {
+    color: #0F172A;
+    font-weight: bold;
+}
+
+.auction-card {
+    border: none;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    transition: 0.3s;
+}
+
+.auction-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.product-image {
+    width: 100%;
+    height: 230px;
+    object-fit: contain;
+    background-color: white;
+    padding: 15px;
+}
+
+.auction-card .card-title {
+    color: #0F172A;
+    font-weight: bold;
+    font-size: 22px;
+}
+
+.bid-btn,
+.bid-btn:disabled {
+    background-color: #F97316;
+    color: #0F172A;
+    font-weight: bold;
+    padding: 12px;
+    border-radius: 8px;
+    opacity: 1;
+}
+
+.bid-btn:hover {
+    background-color: #EA580C;
+    color: #0F172A;
+}
+
+/* How It Works Section */
+
+.how-section {
+    background-color: #FFFFFF;
+    color: #0F172A;
+}
+
+.step-box {
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 18px;
+    height: 100%;
+    transition: 0.3s;
+}
+
+.step-number {
+    width: 65px;
+    height: 65px;
+    background-color: #0F172A;
+    color: #F97316;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 20px;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.step-box h5 {
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.step-box p {
+    color: #64748B;
+    font-size: 15px;
+    margin-bottom: 0;
+}
+
+.step-box:hover {
+    transform: translateY(-6px);
+    border-color: #F97316;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.step-box:hover .step-number {
+    background-color: #F97316;
+    color: #0F172A;
+}
+
+/* Footer Section */
+
+.footer-section {
+    background-color: #0F172A;
+    color: #CBD5E1;
+}
+
+.footer-section h5 {
+    color: white;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.footer-description {
+    line-height: 1.8;
+    max-width: 300px;
+}
+
+.footer-links li {
+    margin-bottom: 12px;
+}
+
+.footer-links a {
+    text-decoration: none;
+    color: #CBD5E1;
+    transition: 0.3s;
+}
+
+.footer-links a:hover {
+    color: #F97316;
+    padding-left: 5px;
+}
+
+.footer-section p {
+    font-size: 15px;
+}
+
+.footer-line {
+    border-color: #94A3B8;
+    margin-top: 30px;
+    margin-bottom: 20px;
+}
