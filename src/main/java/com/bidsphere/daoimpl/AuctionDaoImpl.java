@@ -7,6 +7,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,409 +17,454 @@ import com.bidsphere.utility.DBConnection;
 
 public class AuctionDaoImpl implements AuctionDao {
 
-	@Override
-	public int insertAuction(Auction auction, Connection con) throws SQLException {
+    @Override
+    public int insertAuction(Auction auction, Connection con)
+            throws SQLException {
 
-		String sql = "INSERT INTO auctions " + "(product_id, starting_price, current_price, "
-				+ "min_increment, start_time, end_time, status) " + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO auctions "
+                + "(product_id, starting_price, current_price, "
+                + "min_increment, start_time, end_time, status) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
-		try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (PreparedStatement ps = con.prepareStatement(
+                sql, Statement.RETURN_GENERATED_KEYS)) {
 
-			ps.setInt(1, auction.getProductId());
+            ps.setInt(1, auction.getProductId());
+            ps.setBigDecimal(2, auction.getStartingPrice());
+            ps.setBigDecimal(3, auction.getCurrentPrice());
+            ps.setBigDecimal(4, auction.getMinIncrement());
+            ps.setTimestamp(5, Timestamp.valueOf(auction.getStartTime()));
+            ps.setTimestamp(6, Timestamp.valueOf(auction.getEndTime()));
+            ps.setString(7, auction.getStatus());
 
-			ps.setBigDecimal(2, auction.getStartingPrice());
+            int rows = ps.executeUpdate();
 
-			ps.setBigDecimal(3, auction.getCurrentPrice());
+            if (rows == 0) {
+                throw new SQLException("Auction insertion failed");
+            }
 
-			ps.setBigDecimal(4, auction.getMinIncrement());
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
 
-			ps.setTimestamp(5, Timestamp.valueOf(auction.getStartTime()));
+                throw new SQLException(
+                        "Auction inserted but ID was not returned");
+            }
+        }
+    }
 
-			ps.setTimestamp(6, Timestamp.valueOf(auction.getEndTime()));
+    @Override
+    public List<Auction> getAuctionsBySellerId(int sellerId)
+            throws SQLException {
 
-			ps.setString(7, auction.getStatus());
+        List<Auction> auctions = new ArrayList<>();
 
-			int rows = ps.executeUpdate();
+        String sql = "SELECT a.*, p.name AS product_name "
+                + "FROM auctions a "
+                + "JOIN products p ON a.product_id = p.id "
+                + "WHERE p.seller_id = ? "
+                + "ORDER BY a.id DESC";
 
-			if (rows == 0) {
-				throw new SQLException("Auction insertion failed");
-			}
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
-			try (ResultSet rs = ps.getGeneratedKeys()) {
+            ps.setInt(1, sellerId);
 
-				if (rs.next()) {
-					return rs.getInt(1);
-				}
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
 
-				throw new SQLException("Auction inserted but ID was not returned");
-			}
-		}
+                    Auction auction = new Auction();
 
-	}
+                    auction.setId(rs.getInt("id"));
+                    auction.setProductId(rs.getInt("product_id"));
+                    auction.setProductName(rs.getString("product_name"));
+                    auction.setStartingPrice(
+                            rs.getBigDecimal("starting_price"));
+                    auction.setCurrentPrice(
+                            rs.getBigDecimal("current_price"));
+                    auction.setMinIncrement(
+                            rs.getBigDecimal("min_increment"));
+                    auction.setStartTime(
+                            rs.getTimestamp("start_time").toLocalDateTime());
+                    auction.setEndTime(
+                            rs.getTimestamp("end_time").toLocalDateTime());
+                    auction.setStatus(rs.getString("status"));
 
-	@Override
-	public List<Auction> getAuctionsBySellerId(int sellerId) throws SQLException {
-		List<Auction> auctions = new ArrayList<>();
+                    auctions.add(auction);
+                }
+            }
 
-		String sql = "SELECT a.*, p.name AS product_name " + "FROM auctions a "
-				+ "JOIN products p ON a.product_id = p.id " + "WHERE p.seller_id = ? " + "ORDER BY a.id DESC";
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("MySQL JDBC driver not found", e);
+        }
 
-		try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+        return auctions;
+    }
 
-			ps.setInt(1, sellerId);
+    @Override
+    public List<Auction> getAllAuctions() throws SQLException {
 
-			try (ResultSet rs = ps.executeQuery()) {
+        List<Auction> auctions = new ArrayList<>();
 
-				while (rs.next()) {
+        String sql = "SELECT a.*, p.name AS product_name "
+                + "FROM auctions a "
+                + "JOIN products p ON a.product_id = p.id "
+                + "ORDER BY a.id DESC";
 
-					Auction auction = new Auction();
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
 
-					auction.setId(rs.getInt("id"));
-					auction.setProductId(rs.getInt("product_id"));
-					auction.setProductName(rs.getString("product_name"));
-
-					auction.setStartingPrice(rs.getBigDecimal("starting_price"));
-
-					auction.setCurrentPrice(rs.getBigDecimal("current_price"));
-
-					auction.setMinIncrement(rs.getBigDecimal("min_increment"));
-
-					auction.setStartTime(rs.getTimestamp("start_time").toLocalDateTime());
-
-					auction.setEndTime(rs.getTimestamp("end_time").toLocalDateTime());
-
-					auction.setStatus(rs.getString("status"));
-
-					auctions.add(auction);
-				}
-			}
-
-		} catch (ClassNotFoundException e) {
-
-			throw new SQLException("MySQL JDBC driver not found", e);
-		}
-
-		return auctions;
-	}
-
-	@Override
-	public List<Auction> getAllAuctions() throws SQLException {
-		List<Auction> auctions = new ArrayList<>();
-
-		String sql = "SELECT a.*, p.name AS product_name " + "FROM auctions a "
-				+ "JOIN products p ON a.product_id = p.id " + "ORDER BY a.id DESC";
-
-		try (Connection con = DBConnection.getConnection();
-				PreparedStatement ps = con.prepareStatement(sql);
-				ResultSet rs = ps.executeQuery()) {
-
-			while (rs.next()) {
-
-				Auction auction = new Auction();
-
-				auction.setId(rs.getInt("id"));
-				auction.setProductId(rs.getInt("product_id"));
-				auction.setProductName(rs.getString("product_name"));
-
-				auction.setStartingPrice(rs.getBigDecimal("starting_price"));
-
-				auction.setCurrentPrice(rs.getBigDecimal("current_price"));
-
-				auction.setMinIncrement(rs.getBigDecimal("min_increment"));
-
-				auction.setStartTime(rs.getTimestamp("start_time").toLocalDateTime());
-
-				auction.setEndTime(rs.getTimestamp("end_time").toLocalDateTime());
-
-				auction.setStatus(rs.getString("status"));
-
-				auctions.add(auction);
-			}
-
-		} catch (ClassNotFoundException e) {
-
-			throw new SQLException("MySQL JDBC driver not found", e);
-		}
-
-		return auctions;
-	}
-
-
-
-@Override
-public Auction getAuctionById(int auctionId) throws SQLException {
-
-    String sql = "SELECT a.*, "
-            + "p.name AS product_name, "
-            + "p.description AS product_description, "
-            + "u.name AS seller_name, "
-            + "winner.name AS winner_name "
-            + "FROM auctions a "
-            + "JOIN products p ON a.product_id = p.id "
-            + "JOIN users u ON p.seller_id = u.id "
-            + "LEFT JOIN users winner ON a.winner_id = winner.id "
-            + "WHERE a.id = ?";
-
-    try (Connection con = DBConnection.getConnection();
-         PreparedStatement ps = con.prepareStatement(sql)) {
-
-        ps.setInt(1, auctionId);
-
-        try (ResultSet rs = ps.executeQuery()) {
-
-            if (rs.next()) {
+            while (rs.next()) {
 
                 Auction auction = new Auction();
 
-                // Auction ID
                 auction.setId(rs.getInt("id"));
-
-                // Product details
                 auction.setProductId(rs.getInt("product_id"));
                 auction.setProductName(rs.getString("product_name"));
-                auction.setProductDescription(
-                        rs.getString("product_description"));
-
-                // Seller details
-                auction.setSellerName(rs.getString("seller_name"));
-
-                // Auction prices
                 auction.setStartingPrice(
                         rs.getBigDecimal("starting_price"));
-
                 auction.setCurrentPrice(
                         rs.getBigDecimal("current_price"));
-
                 auction.setMinIncrement(
                         rs.getBigDecimal("min_increment"));
-
-                // Auction timings
                 auction.setStartTime(
                         rs.getTimestamp("start_time").toLocalDateTime());
-
                 auction.setEndTime(
                         rs.getTimestamp("end_time").toLocalDateTime());
-
-                // Auction status
                 auction.setStatus(rs.getString("status"));
 
-                // Winner details
-                int winnerId = rs.getInt("winner_id");
+                auctions.add(auction);
+            }
 
-                if (!rs.wasNull()) {
-                    auction.setWinnerId(winnerId);
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("MySQL JDBC driver not found", e);
+        }
+
+        return auctions;
+    }
+
+    @Override
+    public Auction getAuctionById(int auctionId)
+            throws SQLException {
+
+        String sql = "SELECT a.*, "
+                + "p.name AS product_name, "
+                + "p.description AS product_description, "
+                + "u.name AS seller_name, "
+                + "p.seller_id AS seller_id, "
+                + "winner.name AS winner_name "
+                + "FROM auctions a "
+                + "JOIN products p ON a.product_id = p.id "
+                + "JOIN users u ON p.seller_id = u.id "
+                + "LEFT JOIN users winner ON a.winner_id = winner.id "
+                + "WHERE a.id = ?";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, auctionId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+
+                    Auction auction = new Auction();
+
+                    auction.setId(rs.getInt("id"));
+                    auction.setProductId(rs.getInt("product_id"));
+                    auction.setProductName(
+                            rs.getString("product_name"));
+                    auction.setProductDescription(
+                            rs.getString("product_description"));
+                    auction.setSellerId(rs.getInt("seller_id"));
+                    auction.setSellerName(
+                            rs.getString("seller_name"));
+
+                    auction.setStartingPrice(
+                            rs.getBigDecimal("starting_price"));
+                    auction.setCurrentPrice(
+                            rs.getBigDecimal("current_price"));
+                    auction.setMinIncrement(
+                            rs.getBigDecimal("min_increment"));
+
+                    auction.setStartTime(
+                            rs.getTimestamp("start_time").toLocalDateTime());
+                    auction.setEndTime(
+                            rs.getTimestamp("end_time").toLocalDateTime());
+                    auction.setStatus(rs.getString("status"));
+
+                    int winnerId = rs.getInt("winner_id");
+
+                    if (!rs.wasNull()) {
+                        auction.setWinnerId(winnerId);
+                    }
+
+                    auction.setWinnerName(
+                            rs.getString("winner_name"));
+                    auction.setWinningAmount(
+                            rs.getBigDecimal("winning_amount"));
+
+                    return auction;
                 }
+            }
 
-                auction.setWinnerName(
-                        rs.getString("winner_name"));
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("MySQL JDBC driver not found", e);
+        }
 
-                auction.setWinningAmount(
-                        rs.getBigDecimal("winning_amount"));
+        return null;
+    }
 
-                return auction;
+    @Override
+    public int updateCurrentPrice(
+            int auctionId,
+            BigDecimal newPrice,
+            Connection con) throws SQLException {
+
+        String sql = "UPDATE auctions "
+                + "SET current_price = ? "
+                + "WHERE id = ?";
+
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setBigDecimal(1, newPrice);
+            ps.setInt(2, auctionId);
+
+            return ps.executeUpdate();
+        }
+    }
+
+    @Override
+    public Auction getAuctionForUpdate(
+            int auctionId,
+            Connection con) throws SQLException {
+
+        String sql = "SELECT a.id, a.product_id, "
+                + "a.starting_price, a.current_price, "
+                + "a.min_increment, a.start_time, "
+                + "a.end_time, a.status, p.seller_id "
+                + "FROM auctions a "
+                + "JOIN products p ON a.product_id = p.id "
+                + "WHERE a.id = ? FOR UPDATE";
+
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, auctionId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+
+                    Auction auction = new Auction();
+
+                    auction.setId(rs.getInt("id"));
+                    auction.setProductId(rs.getInt("product_id"));
+                    auction.setStartingPrice(
+                            rs.getBigDecimal("starting_price"));
+                    auction.setCurrentPrice(
+                            rs.getBigDecimal("current_price"));
+                    auction.setMinIncrement(
+                            rs.getBigDecimal("min_increment"));
+                    auction.setStartTime(
+                            rs.getTimestamp("start_time").toLocalDateTime());
+                    auction.setEndTime(
+                            rs.getTimestamp("end_time").toLocalDateTime());
+                    auction.setStatus(rs.getString("status"));
+                    auction.setSellerId(rs.getInt("seller_id"));
+
+                    return auction;
+                }
             }
         }
-    } catch (ClassNotFoundException e) {
-		
-		e.printStackTrace();
-	}
 
-    return null;
-}
+        return null;
+    }
 
+    @Override
+    public int updateAuctionStatuses()
+            throws SQLException, ClassNotFoundException {
 
-	@Override
-	public int updateCurrentPrice(int auctionId, BigDecimal newPrice, Connection con) throws SQLException {
+        String sql = "UPDATE auctions "
+                + "SET status = CASE "
+                + "WHEN NOW() < start_time THEN 'PENDING' "
+                + "WHEN NOW() >= end_time THEN 'ENDED' "
+                + "ELSE 'ACTIVE' END "
+                + "WHERE status IN ('PENDING', 'ACTIVE', 'ENDED') "
+                + "AND status <> CASE "
+                + "WHEN NOW() < start_time THEN 'PENDING' "
+                + "WHEN NOW() >= end_time THEN 'ENDED' "
+                + "ELSE 'ACTIVE' END";
 
-		String sql = "UPDATE auctions " + "SET current_price = ? " + "WHERE id = ?";
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
-		try (PreparedStatement ps = con.prepareStatement(sql)) {
+            return ps.executeUpdate();
+        }
+    }
 
-			ps.setBigDecimal(1, newPrice);
-			ps.setInt(2, auctionId);
+    @Override
+    public int saveAuctionWinner(
+            int auctionId,
+            int winnerId,
+            BigDecimal winningAmount,
+            Connection con) throws SQLException {
 
-			return ps.executeUpdate();
-		}
+        String sql = "UPDATE auctions "
+                + "SET winner_id = ?, winning_amount = ? "
+                + "WHERE id = ? "
+                + "AND status = 'ENDED' "
+                + "AND end_time <= NOW() "
+                + "AND winner_id IS NULL";
 
-	}
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
 
-	@Override
-	public Auction getAuctionForUpdate(int auctionId, Connection con) throws SQLException {
-		String sql = "SELECT a.id, a.product_id, " + "a.starting_price, a.current_price, "
-				+ "a.min_increment, a.start_time, " + "a.end_time, a.status, " + "p.seller_id " + "FROM auctions a "
-				+ "JOIN products p ON a.product_id = p.id " + "WHERE a.id = ? FOR UPDATE";
+            ps.setInt(1, winnerId);
+            ps.setBigDecimal(2, winningAmount);
+            ps.setInt(3, auctionId);
 
-		try (PreparedStatement ps = con.prepareStatement(sql)) {
+            return ps.executeUpdate();
+        }
+    }
 
-			ps.setInt(1, auctionId);
+    @Override
+    public List<Integer> getEndedAuctionsWithoutWinners()
+            throws SQLException, ClassNotFoundException {
 
-			try (ResultSet rs = ps.executeQuery()) {
+        List<Integer> auctionIds = new ArrayList<>();
 
-				if (rs.next()) {
+        String sql = "SELECT a.id "
+                + "FROM auctions a "
+                + "WHERE a.status = 'ENDED' "
+                + "AND a.end_time <= NOW() "
+                + "AND a.winner_id IS NULL "
+                + "AND EXISTS ("
+                + "SELECT 1 FROM bids b "
+                + "WHERE b.auction_id = a.id"
+                + ")";
 
-					Auction auction = new Auction();
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
 
-					auction.setId(rs.getInt("id"));
-					auction.setProductId(rs.getInt("product_id"));
+            while (rs.next()) {
+                auctionIds.add(rs.getInt("id"));
+            }
+        }
 
-					auction.setStartingPrice(rs.getBigDecimal("starting_price"));
-					auction.setSellerId(rs.getInt("seller_id"));
-					auction.setCurrentPrice(rs.getBigDecimal("current_price"));
+        return auctionIds;
+    }
 
-					auction.setMinIncrement(rs.getBigDecimal("min_increment"));
+    @Override
+    public List<Auction> getWonAuctionsByUserId(int userId)
+            throws SQLException, ClassNotFoundException {
 
-					auction.setStartTime(rs.getTimestamp("start_time").toLocalDateTime());
+        List<Auction> wonAuctions = new ArrayList<>();
 
-					auction.setEndTime(rs.getTimestamp("end_time").toLocalDateTime());
+        String sql = "SELECT a.id, a.product_id, "
+                + "a.starting_price, a.current_price, "
+                + "a.min_increment, a.start_time, "
+                + "a.end_time, a.status, "
+                + "a.winner_id, a.winning_amount, "
+                + "p.name AS product_name, "
+                + "p.description AS product_description, "
+                + "u.name AS seller_name "
+                + "FROM auctions a "
+                + "JOIN products p ON a.product_id = p.id "
+                + "JOIN users u ON p.seller_id = u.id "
+                + "WHERE a.winner_id = ? "
+                + "AND a.status = 'ENDED' "
+                + "ORDER BY a.end_time DESC, a.id DESC";
 
-					auction.setStatus(rs.getString("status"));
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
-					return auction;
-				}
-			}
-		}
+            ps.setInt(1, userId);
 
-		return null;
-	}
+            try (ResultSet rs = ps.executeQuery()) {
 
-	@Override
-	public int updateAuctionStatuses() throws SQLException, ClassNotFoundException {
-		String sql = "UPDATE auctions "
-	               + "SET status = CASE "
-	               + "WHEN NOW() < start_time THEN 'PENDING' "
-	               + "WHEN NOW() >= end_time THEN 'ENDED' "
-	               + "ELSE 'ACTIVE' END "
-	               + "WHERE status IN ('PENDING', 'ACTIVE', 'ENDED') "
-	               + "AND status <> CASE "
-	               + "WHEN NOW() < start_time THEN 'PENDING' "
-	               + "WHEN NOW() >= end_time THEN 'ENDED' "
-	               + "ELSE 'ACTIVE' END";
+                while (rs.next()) {
 
-	    try (Connection con = DBConnection.getConnection();
-	         PreparedStatement ps = con.prepareStatement(sql)) {
+                    Auction auction = new Auction();
 
-	        return ps.executeUpdate();
-	    }
-	}
+                    auction.setId(rs.getInt("id"));
+                    auction.setProductId(rs.getInt("product_id"));
+                    auction.setProductName(
+                            rs.getString("product_name"));
+                    auction.setProductDescription(
+                            rs.getString("product_description"));
+                    auction.setSellerName(
+                            rs.getString("seller_name"));
 
-	@Override
-	public int saveAuctionWinner(int auctionId, int winnerId, BigDecimal winningAmount, Connection con)
-			throws SQLException {
-		String sql = "UPDATE auctions "
-	               + "SET winner_id = ?, winning_amount = ? "
-	               + "WHERE id = ? "
-	               + "AND status = 'ENDED' "
-	               + "AND end_time <= NOW() "
-	               + "AND winner_id IS NULL";
+                    auction.setStartingPrice(
+                            rs.getBigDecimal("starting_price"));
+                    auction.setCurrentPrice(
+                            rs.getBigDecimal("current_price"));
+                    auction.setMinIncrement(
+                            rs.getBigDecimal("min_increment"));
 
-	    try (PreparedStatement ps = con.prepareStatement(sql)) {
+                    auction.setStartTime(
+                            rs.getTimestamp("start_time").toLocalDateTime());
+                    auction.setEndTime(
+                            rs.getTimestamp("end_time").toLocalDateTime());
+                    auction.setStatus(rs.getString("status"));
 
-	        ps.setInt(1, winnerId);
-	        ps.setBigDecimal(2, winningAmount);
-	        ps.setInt(3, auctionId);
+                    auction.setWinnerId(rs.getInt("winner_id"));
+                    auction.setWinningAmount(
+                            rs.getBigDecimal("winning_amount"));
 
-	        return ps.executeUpdate();
-	    }
-	}
+                    wonAuctions.add(auction);
+                }
+            }
+        }
 
-	@Override
-	public List<Integer> getEndedAuctionsWithoutWinners() throws SQLException, ClassNotFoundException {
-		  List<Integer> auctionIds = new ArrayList<>();
+        return wonAuctions;
+    }
 
-		    String sql = "SELECT a.id "
-		               + "FROM auctions a "
-		               + "WHERE a.status = 'ENDED' "
-		               + "AND a.end_time <= NOW() "
-		               + "AND a.winner_id IS NULL "
-		               + "AND EXISTS ("
-		               + "SELECT 1 FROM bids b "
-		               + "WHERE b.auction_id = a.id"
-		               + ")";
+    @Override
+    public int updatePendingAuction(
+            int auctionId,
+            int sellerId,
+            BigDecimal startingPrice,
+            BigDecimal minIncrement,
+            LocalDateTime startTime,
+            LocalDateTime endTime) throws SQLException {
 
-		    try (Connection con = DBConnection.getConnection();
-		         PreparedStatement ps = con.prepareStatement(sql);
-		         ResultSet rs = ps.executeQuery()) {
+        String sql = """
+                UPDATE auctions a
+                JOIN products p ON a.product_id = p.id
+                SET a.starting_price = ?,
+                    a.current_price = ?,
+                    a.min_increment = ?,
+                    a.start_time = ?,
+                    a.end_time = ?
+                WHERE a.id = ?
+                  AND p.seller_id = ?
+                  AND a.status = 'PENDING'
+                  AND a.start_time > NOW()
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM bids b
+                      WHERE b.auction_id = a.id
+                  )
+                """;
 
-		        while (rs.next()) {
-		            auctionIds.add(rs.getInt("id"));
-		        }
-		    }
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
-		    return auctionIds;
-	}
+            ps.setBigDecimal(1, startingPrice);
+            ps.setBigDecimal(2, startingPrice);
+            ps.setBigDecimal(3, minIncrement);
+            ps.setTimestamp(4, Timestamp.valueOf(startTime));
+            ps.setTimestamp(5, Timestamp.valueOf(endTime));
+            ps.setInt(6, auctionId);
+            ps.setInt(7, sellerId);
 
-	@Override
-	public List<Auction> getWonAuctionsByUserId(int userId) throws SQLException, ClassNotFoundException {
-		 List<Auction> wonAuctions = new ArrayList<>();
+            return ps.executeUpdate();
 
-		    String sql = "SELECT a.id, a.product_id, "
-		               + "a.starting_price, a.current_price, "
-		               + "a.min_increment, a.start_time, "
-		               + "a.end_time, a.status, "
-		               + "a.winner_id, a.winning_amount, "
-		               + "p.name AS product_name, "
-		               + "p.description AS product_description, "
-		               + "u.name AS seller_name "
-		               + "FROM auctions a "
-		               + "JOIN products p ON a.product_id = p.id "
-		               + "JOIN users u ON p.seller_id = u.id "
-		               + "WHERE a.winner_id = ? "
-		               + "AND a.status = 'ENDED' "
-		               + "ORDER BY a.end_time DESC, a.id DESC";
-
-		    try (Connection con = DBConnection.getConnection();
-		         PreparedStatement ps = con.prepareStatement(sql)) {
-
-		        ps.setInt(1, userId);
-
-		        try (ResultSet rs = ps.executeQuery()) {
-
-		            while (rs.next()) {
-
-		                Auction auction = new Auction();
-
-		                auction.setId(rs.getInt("id"));
-		                auction.setProductId(rs.getInt("product_id"));
-
-		                auction.setProductName(
-		                        rs.getString("product_name"));
-
-		                auction.setProductDescription(
-		                        rs.getString("product_description"));
-
-		                auction.setSellerName(
-		                        rs.getString("seller_name"));
-
-		                auction.setStartingPrice(
-		                        rs.getBigDecimal("starting_price"));
-
-		                auction.setCurrentPrice(
-		                        rs.getBigDecimal("current_price"));
-
-		                auction.setMinIncrement(
-		                        rs.getBigDecimal("min_increment"));
-
-		                auction.setStartTime(
-		                        rs.getTimestamp("start_time")
-		                          .toLocalDateTime());
-
-		                auction.setEndTime(
-		                        rs.getTimestamp("end_time")
-		                          .toLocalDateTime());
-
-		                auction.setStatus(rs.getString("status"));
-
-		                auction.setWinnerId(
-		                        rs.getInt("winner_id"));
-
-		                auction.setWinningAmount(
-		                        rs.getBigDecimal("winning_amount"));
-
-		                wonAuctions.add(auction);
-		            }
-		        }
-		    }
-
-		    return wonAuctions;
-	}
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("MySQL JDBC driver not found", e);
+        }
+    }
 }

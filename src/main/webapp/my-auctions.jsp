@@ -3,6 +3,7 @@
     pageEncoding="UTF-8" %>
 
 <%@ page import="java.util.List" %>
+<%@ page import="java.time.LocalDateTime" %>
 <%@ page import="com.bidsphere.model.Auction" %>
 
 <%
@@ -37,7 +38,8 @@
 
 <div class="container py-5">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between
+                align-items-center mb-4">
 
         <h2>My Auctions</h2>
 
@@ -48,25 +50,34 @@
 
     </div>
 
+    <% if ("1".equals(request.getParameter("updated"))) { %>
+        <div class="alert alert-success">
+            Auction updated successfully!
+        </div>
+    <% } %>
+
     <div class="card shadow-sm">
 
         <div class="card-body">
 
             <div class="table-responsive">
 
-                <table class="table table-bordered table-hover">
+                <table class="table table-bordered table-hover align-middle">
 
                     <thead class="table-dark">
+
                         <tr>
                             <th>Auction ID</th>
-                          <th>Product Name</th>
+                            <th>Product Name</th>
                             <th>Starting Price</th>
                             <th>Current Price</th>
                             <th>Minimum Increment</th>
                             <th>Start Time</th>
                             <th>End Time</th>
                             <th>Status</th>
+                            <th>Actions</th>
                         </tr>
+
                     </thead>
 
                     <tbody>
@@ -79,7 +90,7 @@
 
                             <td><%= auction.getId() %></td>
 
-                             <td><%= auction.getProductName() %></td>
+                            <td><%= auction.getProductName() %></td>
 
                             <td>₹<%= auction.getStartingPrice() %></td>
 
@@ -92,10 +103,13 @@
                             <td><%= auction.getEndTime() %></td>
 
                             <td>
+
                                 <% if ("ACTIVE".equalsIgnoreCase(
                                         auction.getStatus())) { %>
 
-                                    <span class="badge bg-success">ACTIVE</span>
+                                    <span class="badge bg-success">
+                                        ACTIVE
+                                    </span>
 
                                 <% } else if ("PENDING".equalsIgnoreCase(
                                         auction.getStatus())) { %>
@@ -111,6 +125,34 @@
                                     </span>
 
                                 <% } %>
+
+                            </td>
+
+                            <td>
+
+                                <a href="<%= request.getContextPath() %>/auction-details?id=<%= auction.getId() %>"
+                                   class="btn btn-sm btn-info mb-1">
+                                    View
+                                </a>
+
+                                <%
+                                    boolean canEdit =
+                                        "PENDING".equalsIgnoreCase(
+                                            auction.getStatus())
+                                        && auction.getStartTime() != null
+                                        && auction.getStartTime().isAfter(
+                                            LocalDateTime.now());
+                                %>
+
+                                <% if (canEdit) { %>
+
+                                    <a href="<%= request.getContextPath() %>/edit-auction?id=<%= auction.getId() %>"
+                                       class="btn btn-sm btn-warning mb-1">
+                                        Edit
+                                    </a>
+
+                                <% } %>
+
                             </td>
 
                         </tr>
@@ -120,9 +162,14 @@
                     <% } else { %>
 
                         <tr>
-                            <td colspan="8" class="text-center py-4">
+
+                            <td colspan="9"
+                                class="text-center py-4">
+
                                 You haven't created any auctions yet.
+
                             </td>
+
                         </tr>
 
                     <% } %>

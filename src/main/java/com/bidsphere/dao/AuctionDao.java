@@ -28,4 +28,7 @@ public interface AuctionDao {
 	List<Integer> getEndedAuctionsWithoutWinners() throws SQLException, ClassNotFoundException;
 
 	List<Auction> getWonAuctionsByUserId(int userId) throws SQLException, ClassNotFoundException;
+
+	int updatePendingAuction(int auctionId, int sellerId, BigDecimal startingPrice, BigDecimal minIncrement,
+			java.time.LocalDateTime startTime, java.time.LocalDateTime endTime) throws SQLException;
 }
