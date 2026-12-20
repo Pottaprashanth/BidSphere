@@ -1,4 +1,9 @@
+
 @charset "UTF-8";
+
+/* =========================
+   1. GLOBAL STYLES
+========================= */
 
 body {
     margin: 0;
@@ -7,12 +12,16 @@ body {
     font-family: Arial, sans-serif;
 }
 
+/* =========================
+   2. HEADER
+========================= */
+
 .custom-header {
     background-color: #0F172A;
 }
 
 .logo {
-    color: white;
+    color: #FFFFFF;
     font-weight: bold;
 }
 
@@ -20,35 +29,56 @@ body {
     color: #F97316;
 }
 
-nav a {
+.custom-header nav a {
     text-decoration: none;
-    color: white;
+    color: #FFFFFF;
     font-size: 16px;
     font-weight: 500;
 }
 
-nav a:hover {
+.custom-header nav a:hover {
     color: #F97316;
 }
 
-.register-btn {
+/* Header Login Button */
+
+.custom-header .header-login-btn {
+    background-color: transparent;
+    color: #FFFFFF;
+    border: 2px solid #F97316;
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.custom-header .header-login-btn:hover {
+    background-color: #F97316;
+    color: #0F172A;
+}
+
+/* Header Register Button */
+
+.custom-header .register-btn {
     background-color: #F97316;
     color: #0F172A;
     font-weight: bold;
     border-radius: 6px;
 }
 
-.register-btn:hover {
+.custom-header .register-btn:hover {
     background-color: #EA580C;
     color: #0F172A;
 }
 
-/* Hero Section */
+/* =========================
+   3. HERO SECTION
+========================= */
 
 .hero-section {
     background: linear-gradient(120deg, #0F172A, #1E293B);
     padding: 100px 0;
-    color: white;
+    color: #FFFFFF;
 }
 
 .hero-label {
@@ -87,10 +117,10 @@ nav a:hover {
     color: #0F172A;
 }
 
-/* Featured Auction */
+/* Featured Auction Preview */
 
 .auction-preview {
-    background-color: white;
+    background-color: #FFFFFF;
     color: #0F172A;
     border-radius: 20px;
     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
@@ -110,24 +140,9 @@ nav a:hover {
     font-weight: bold;
 }
 
-/* Mobile Responsive */
-
-@media (max-width: 768px) {
-
-    .hero-section {
-        padding: 60px 0;
-    }
-
-    .hero-heading {
-        font-size: 45px;
-    }
-
-    .hero-description {
-        font-size: 16px;
-    }
-}
-
-/* Category Section */
+/* =========================
+   4. CATEGORIES
+========================= */
 
 .category-section {
     background-color: #F8FAFC;
@@ -139,7 +154,7 @@ nav a:hover {
 }
 
 .category-box {
-    background-color: white;
+    background-color: #FFFFFF;
     border: 1px solid #E2E8F0;
     border-radius: 15px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
@@ -163,7 +178,9 @@ nav a:hover {
     color: #F97316;
 }
 
-/* Featured Auctions */
+/* =========================
+   5. FEATURED AUCTIONS
+========================= */
 
 .featured-section {
     background-color: #F1F5F9;
@@ -191,7 +208,7 @@ nav a:hover {
     width: 100%;
     height: 230px;
     object-fit: contain;
-    background-color: white;
+    background-color: #FFFFFF;
     padding: 15px;
 }
 
@@ -216,7 +233,9 @@ nav a:hover {
     color: #0F172A;
 }
 
-/* How It Works Section */
+/* =========================
+   6. HOW IT WORKS
+========================= */
 
 .how-section {
     background-color: #FFFFFF;
@@ -267,7 +286,9 @@ nav a:hover {
     color: #0F172A;
 }
 
-/* Footer Section */
+/* =========================
+   7. FOOTER
+========================= */
 
 .footer-section {
     background-color: #0F172A;
@@ -275,7 +296,7 @@ nav a:hover {
 }
 
 .footer-section h5 {
-    color: white;
+    color: #FFFFFF;
     font-weight: bold;
     margin-bottom: 20px;
 }
@@ -310,7 +331,9 @@ nav a:hover {
     margin-bottom: 20px;
 }
 
-/* Registration Page */
+/* =========================
+   8. REGISTRATION PAGE
+========================= */
 
 .register-section {
     background: linear-gradient(135deg, #F8FAFC, #E2E8F0);
@@ -359,12 +382,11 @@ nav a:hover {
     font-size: 17px;
     font-weight: bold;
     border-radius: 8px;
-    transition: 0.3s;
 }
 
 .register-box .register-btn:hover {
     background-color: #FB923C;
-    transform: translateY(-2px);
+    color: #0F172A;
 }
 
 .register-box a {
@@ -377,15 +399,98 @@ nav a:hover {
     text-decoration: underline;
 }
 
-/* Mobile Responsive */
+/* =========================
+   9. LOGIN PAGE
+========================= */
+
+.login-section {
+    background: linear-gradient(135deg, #F8FAFC, #E2E8F0);
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+}
+
+.login-box {
+    background-color: #FFFFFF;
+    border-top: 5px solid #F97316;
+    border-radius: 12px;
+}
+
+.login-box h2 {
+    color: #0F172A;
+    font-weight: 700;
+}
+
+.login-box .form-label {
+    color: #1E293B;
+    font-weight: 600;
+}
+
+.login-box .form-control {
+    padding: 12px 15px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+}
+
+.login-box .form-control:focus {
+    border-color: #F97316;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+}
+
+/* Login Form Submit Button */
+
+.login-box .login-btn {
+    background-color: #F97316;
+    color: #0F172A;
+    font-size: 17px;
+    font-weight: 700;
+    border: none;
+    border-radius: 8px;
+}
+
+.login-box .login-btn:hover {
+    background-color: #FB923C;
+    color: #0F172A;
+}
+
+.login-box a {
+    color: #C2410C;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.login-box a:hover {
+    text-decoration: underline;
+}
+
+/* =========================
+   10. RESPONSIVE DESIGN
+========================= */
+
+@media (max-width: 768px) {
+
+    .hero-section {
+        padding: 60px 0;
+    }
+
+    .hero-heading {
+        font-size: 45px;
+    }
+
+    .hero-description {
+        font-size: 16px;
+    }
+}
 
 @media (max-width: 576px) {
 
-    .register-section {
+    .register-section,
+    .login-section {
         min-height: auto;
     }
 
-    .register-box h2 {
+    .register-box h2,
+    .login-box h2 {
         font-size: 26px;
     }
 

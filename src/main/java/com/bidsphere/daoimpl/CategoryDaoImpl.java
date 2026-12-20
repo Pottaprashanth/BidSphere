@@ -28,10 +28,11 @@ public class CategoryDaoImpl implements CategoryDao {
 
 			}
 
-		} catch (ClassNotFoundException e) {
-
-			e.printStackTrace();
+		} 
+		catch (ClassNotFoundException e) {
+		    throw new SQLException("MySQL JDBC driver not found", e);
 		}
+
 		return list;
 	}
 

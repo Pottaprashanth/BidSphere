@@ -1,9 +1,0 @@
-build/
-bin/
-target/
-*.class
-*.log
-*.war
-.metadata/
-db.properties
-.env

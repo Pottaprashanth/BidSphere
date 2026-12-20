@@ -16,7 +16,10 @@
                 <a href="${pageContext.request.contextPath}/index.jsp">
                     Home
                 </a>
-
+<a class="nav-link"
+   href="<%= request.getContextPath() %>/browse-auctions">
+    Browse Auctions
+</a>
                 <a href="#auctions">Auctions</a>
 
                 <a href="#categories">Categories</a>
@@ -27,9 +30,10 @@
 
             <div class="d-flex gap-2">
 
-                <button class="btn btn-outline-light" disabled>
-                    Login
-                </button>
+                  <a href="${pageContext.request.contextPath}/login.jsp"
+   class="btn header-login-btn">
+    Login
+</a>
 
                 <a href="${pageContext.request.contextPath}/register.jsp"
    class="btn register-btn">

@@ -45,4 +45,41 @@ public class UserDaoImpl implements UserDao {
             }
         }
     }
+    
+
+@Override
+public User findByEmail(String email) throws SQLException {
+
+    String sql = "SELECT id, name, email, password_hash, role, status "
+               + "FROM users WHERE email = ?";
+
+    try (Connection con = DBConnection.getConnection();
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setString(1, email);
+
+        try (ResultSet rs = ps.executeQuery()) {
+
+            if (rs.next()) {
+
+                User user = new User();
+
+                user.setId(rs.getInt("id"));
+                user.setName(rs.getString("name"));
+                user.setEmail(rs.getString("email"));
+                user.setPasswordHash(rs.getString("password_hash"));
+                user.setRole(rs.getString("role"));
+                user.setStatus(rs.getString("status"));
+
+                return user;
+            }
+        }
+    } catch (ClassNotFoundException e) {
+	
+		e.printStackTrace();
+	}
+
+    return null;
+}
+
 }

@@ -68,4 +68,39 @@ public class UserService {
 
 		return "Registration failed";
 	}
+	
+
+public User loginUser(String email, String password)
+        throws SQLException {
+
+    if (email == null || email.isBlank()
+            || password == null || password.isEmpty()) {
+        return null;
+    }
+
+    UserDao dao = new UserDaoImpl();
+
+    User user = dao.findByEmail(email.trim().toLowerCase());
+
+    if (user == null) {
+        return null;
+    }
+
+    boolean passwordMatched =
+            PasswordUtility.verifyPassword(
+                    password,
+                    user.getPasswordHash()
+            );
+
+    if (!passwordMatched) {
+        return null;
+    }
+
+    if (!"ACTIVE".equalsIgnoreCase(user.getStatus())) {
+        return null;
+    }
+
+    return user;
+}
+
 }

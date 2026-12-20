@@ -1,0 +1,95 @@
+package com.bidsphere.model;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+public class Auction {
+
+	private int id;
+	private int productId;
+	private String productName;
+	private BigDecimal startingPrice;
+	private BigDecimal currentPrice;
+	private BigDecimal minIncrement;
+
+	private LocalDateTime startTime;
+	private LocalDateTime endTime;
+
+	private String status;
+
+	public Auction() {
+	}
+
+	public int getId() {
+		return id;
+	}
+
+	public void setId(int id) {
+		this.id = id;
+	}
+
+	public int getProductId() {
+		return productId;
+	}
+
+	public void setProductId(int productId) {
+		this.productId = productId;
+	}
+
+	public BigDecimal getStartingPrice() {
+		return startingPrice;
+	}
+
+	public void setStartingPrice(BigDecimal startingPrice) {
+		this.startingPrice = startingPrice;
+	}
+
+	public BigDecimal getCurrentPrice() {
+		return currentPrice;
+	}
+
+	public void setCurrentPrice(BigDecimal currentPrice) {
+		this.currentPrice = currentPrice;
+	}
+
+	public BigDecimal getMinIncrement() {
+		return minIncrement;
+	}
+
+	public void setMinIncrement(BigDecimal minIncrement) {
+		this.minIncrement = minIncrement;
+	}
+
+	public LocalDateTime getStartTime() {
+		return startTime;
+	}
+
+	public void setStartTime(LocalDateTime startTime) {
+		this.startTime = startTime;
+	}
+
+	public LocalDateTime getEndTime() {
+		return endTime;
+	}
+
+	public void setEndTime(LocalDateTime endTime) {
+		this.endTime = endTime;
+	}
+
+	public String getStatus() {
+		return status;
+	}
+
+	public void setStatus(String status) {
+		this.status = status;
+	}
+
+	public String getProductName() {
+		return productName;
+	}
+
+	public void setProductName(String productName) {
+		this.productName = productName;
+	}
+
+}

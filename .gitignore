@@ -1,0 +1,14 @@
+build/
+bin/
+target/
+*.class
+*.log
+*.war
+.metadata/
+db.properties
+.env
+
+build/
+target/
+src/main/webapp/WEB-INF/lib/*.jar
+src/main/webapp/WEB-INF/lib/*.zip
