@@ -86,4 +86,50 @@ public class BidDaoImpl implements BidDao {
 
 		    return bids;
 	}
+
+	@Override
+	public List<Bid> getBidsByBidderId(int bidderId) throws SQLException, ClassNotFoundException {
+		 List<Bid> bids = new ArrayList<>();
+
+		    String sql = "SELECT b.id, b.auction_id, b.bidder_id, "
+		               + "b.bid_amount, b.bid_time, "
+		               + "p.name AS product_name "
+		               + "FROM bids b "
+		               + "JOIN auctions a ON b.auction_id = a.id "
+		               + "JOIN products p ON a.product_id = p.id "
+		               + "WHERE b.bidder_id = ? "
+		               + "ORDER BY b.bid_time DESC, b.id DESC";
+
+		    try (Connection con = DBConnection.getConnection();
+		         PreparedStatement ps = con.prepareStatement(sql)) {
+
+		        ps.setInt(1, bidderId);
+
+		        try (ResultSet rs = ps.executeQuery()) {
+
+		            while (rs.next()) {
+
+		                Bid bid = new Bid();
+
+		                bid.setId(rs.getInt("id"));
+		                bid.setAuctionId(rs.getInt("auction_id"));
+		                bid.setBidderId(rs.getInt("bidder_id"));
+		                bid.setBidAmount(
+		                        rs.getBigDecimal("bid_amount"));
+
+		                bid.setProductName(
+		                        rs.getString("product_name"));
+
+		                if (rs.getTimestamp("bid_time") != null) {
+		                    bid.setBidTime(
+		                        rs.getTimestamp("bid_time")
+		                          .toLocalDateTime());
+		                }
+
+		                bids.add(bid);
+		            }
+		        }
+	}
+		    return bids;
+}
 }

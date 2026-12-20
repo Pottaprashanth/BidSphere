@@ -8,8 +8,10 @@ import com.bidsphere.model.Bid;
 
 public interface BidDao {
 
-    int insertBid(Bid bid, Connection con)
-            throws SQLException;
-    List<Bid> getBidsByAuctionId(int auctionId)
-            throws SQLException, ClassNotFoundException;
+	int insertBid(Bid bid, Connection con) throws SQLException;
+
+	List<Bid> getBidsByAuctionId(int auctionId) throws SQLException, ClassNotFoundException;
+
+	List<Bid> getBidsByBidderId(int bidderId) throws SQLException, ClassNotFoundException;
+
 }

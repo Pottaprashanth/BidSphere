@@ -10,7 +10,7 @@ public class Bid {
     private int bidderId;
     private BigDecimal bidAmount;
     private LocalDateTime bidTime;
-
+    private String productName;
     public Bid() {
 
     }
@@ -53,5 +53,12 @@ public class Bid {
 
     public void setBidTime(LocalDateTime bidTime) {
         this.bidTime = bidTime;
+    }
+    public String getProductName() {
+        return productName;
+    }
+
+    public void setProductName(String productName) {
+        this.productName = productName;
     }
 }

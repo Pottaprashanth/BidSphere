@@ -105,9 +105,12 @@
                 <div class="card dashboard-card p-4">
                     <h5>My Bids</h5>
                     <p>View your bidding history.</p>
-                    <span class="text-muted">
-                        Coming soon
-                    </span>
+                    
+<a href="<%= request.getContextPath() %>/my-bids"
+   class="btn btn-primary">
+    My Bids
+</a>
+                    
                 </div>
             </div>
 

@@ -20,6 +20,10 @@
    href="<%= request.getContextPath() %>/browse-auctions">
     Browse Auctions
 </a>
+<a class="nav-link"
+   href="<%= request.getContextPath() %>/my-bids">
+    My Bids
+</a>
                 <a href="#auctions">Auctions</a>
 
                 <a href="#categories">Categories</a>
