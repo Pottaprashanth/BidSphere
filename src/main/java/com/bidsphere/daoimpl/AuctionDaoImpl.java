@@ -243,4 +243,24 @@ public class AuctionDaoImpl implements AuctionDao {
 
 		return null;
 	}
+
+	@Override
+	public int updateAuctionStatuses() throws SQLException, ClassNotFoundException {
+		String sql = "UPDATE auctions "
+	               + "SET status = CASE "
+	               + "WHEN NOW() < start_time THEN 'PENDING' "
+	               + "WHEN NOW() >= end_time THEN 'ENDED' "
+	               + "ELSE 'ACTIVE' END "
+	               + "WHERE status IN ('PENDING', 'ACTIVE', 'ENDED') "
+	               + "AND status <> CASE "
+	               + "WHEN NOW() < start_time THEN 'PENDING' "
+	               + "WHEN NOW() >= end_time THEN 'ENDED' "
+	               + "ELSE 'ACTIVE' END";
+
+	    try (Connection con = DBConnection.getConnection();
+	         PreparedStatement ps = con.prepareStatement(sql)) {
+
+	        return ps.executeUpdate();
+	    }
+	}
 }

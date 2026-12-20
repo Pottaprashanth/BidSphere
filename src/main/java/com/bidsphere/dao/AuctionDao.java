@@ -21,4 +21,6 @@ public interface AuctionDao {
 
 	Auction getAuctionForUpdate(int auctionId, Connection con) throws SQLException;
 
+	int updateAuctionStatuses() throws SQLException, ClassNotFoundException;
+
 }
