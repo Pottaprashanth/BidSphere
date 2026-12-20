@@ -12,6 +12,7 @@ public class Auction {
 	private BigDecimal currentPrice;
 	private BigDecimal minIncrement;
 	private String productDescription;
+	private int sellerId;
 	private String sellerName;
 	private LocalDateTime startTime;
 	private LocalDateTime endTime;
@@ -108,5 +109,13 @@ public class Auction {
 	public void setSellerName(String sellerName) {
 		this.sellerName = sellerName;
 	}
+
+public int getSellerId() {
+    return sellerId;
+}
+
+public void setSellerId(int sellerId) {
+    this.sellerId = sellerId;
+}
 
 }

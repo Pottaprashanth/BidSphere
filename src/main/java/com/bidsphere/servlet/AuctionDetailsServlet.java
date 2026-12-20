@@ -2,10 +2,14 @@ package com.bidsphere.servlet;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.List;
 
 import com.bidsphere.dao.AuctionDao;
+import com.bidsphere.dao.BidDao;
 import com.bidsphere.daoimpl.AuctionDaoImpl;
+import com.bidsphere.daoimpl.BidDaoImpl;
 import com.bidsphere.model.Auction;
+import com.bidsphere.model.Bid;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -19,7 +23,7 @@ public class AuctionDetailsServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
     private AuctionDao auctionDao = new AuctionDaoImpl();
-
+    private final BidDao bidDao = new BidDaoImpl();
     @Override
     protected void doGet(HttpServletRequest request,
                          HttpServletResponse response)
@@ -45,7 +49,16 @@ public class AuctionDetailsServlet extends HttpServlet {
             }
 
             Auction auction = auctionDao.getAuctionById(auctionId);
+            try {
+                List<Bid> bidHistory =
+                        bidDao.getBidsByAuctionId(auctionId);
 
+                request.setAttribute("bidHistory", bidHistory);
+
+            } catch (SQLException | ClassNotFoundException e) {
+                throw new ServletException(
+                        "Unable to load bid history", e);
+            }
             if (auction == null) {
                 response.sendError(
                         HttpServletResponse.SC_NOT_FOUND,

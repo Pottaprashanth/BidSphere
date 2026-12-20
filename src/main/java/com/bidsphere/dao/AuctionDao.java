@@ -1,5 +1,6 @@
 package com.bidsphere.dao;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
@@ -8,11 +9,16 @@ import com.bidsphere.model.Auction;
 
 public interface AuctionDao {
 
-    int insertAuction(Auction auction, Connection con)
-            throws SQLException;
-    List<Auction> getAuctionsBySellerId(int sellerId)
-            throws SQLException;
-    List<Auction> getAllAuctions() throws SQLException;
-    Auction getAuctionById(int auctionId) throws SQLException;
+	int insertAuction(Auction auction, Connection con) throws SQLException;
+
+	List<Auction> getAuctionsBySellerId(int sellerId) throws SQLException;
+
+	List<Auction> getAllAuctions() throws SQLException;
+
+	Auction getAuctionById(int auctionId) throws SQLException;
+
+	int updateCurrentPrice(int auctionId, BigDecimal newPrice, Connection con) throws SQLException;
+
+	Auction getAuctionForUpdate(int auctionId, Connection con) throws SQLException;
 
 }
