@@ -17,6 +17,10 @@ public class Auction {
 	private LocalDateTime startTime;
 	private LocalDateTime endTime;
 
+	private Integer winnerId;
+	private String winnerName;
+	private BigDecimal winningAmount;
+
 	private String status;
 
 	public Auction() {
@@ -110,12 +114,36 @@ public class Auction {
 		this.sellerName = sellerName;
 	}
 
-public int getSellerId() {
-    return sellerId;
-}
+	public int getSellerId() {
+		return sellerId;
+	}
 
-public void setSellerId(int sellerId) {
-    this.sellerId = sellerId;
-}
+	public void setSellerId(int sellerId) {
+		this.sellerId = sellerId;
+	}
+
+	public Integer getWinnerId() {
+		return winnerId;
+	}
+
+	public void setWinnerId(Integer winnerId) {
+		this.winnerId = winnerId;
+	}
+
+	public String getWinnerName() {
+		return winnerName;
+	}
+
+	public void setWinnerName(String winnerName) {
+		this.winnerName = winnerName;
+	}
+
+	public BigDecimal getWinningAmount() {
+		return winningAmount;
+	}
+
+	public void setWinningAmount(BigDecimal winningAmount) {
+		this.winningAmount = winningAmount;
+	}
 
 }

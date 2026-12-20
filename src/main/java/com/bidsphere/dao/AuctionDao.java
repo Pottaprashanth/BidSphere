@@ -23,4 +23,7 @@ public interface AuctionDao {
 
 	int updateAuctionStatuses() throws SQLException, ClassNotFoundException;
 
+	int saveAuctionWinner(int auctionId, int winnerId, BigDecimal winningAmount, Connection con) throws SQLException;
+
+	List<Integer> getEndedAuctionsWithoutWinners() throws SQLException, ClassNotFoundException;
 }

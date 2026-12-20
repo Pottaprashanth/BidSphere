@@ -14,4 +14,9 @@ public interface BidDao {
 
 	List<Bid> getBidsByBidderId(int bidderId) throws SQLException, ClassNotFoundException;
 
+	Bid getHighestBidByAuctionId(int auctionId) throws SQLException, ClassNotFoundException;
+	
+	Bid getHighestBidByAuctionId(int auctionId, Connection con)
+	        throws SQLException;
+	
 }

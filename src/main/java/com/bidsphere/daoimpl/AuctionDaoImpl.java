@@ -143,52 +143,89 @@ public class AuctionDaoImpl implements AuctionDao {
 		return auctions;
 	}
 
-	@Override
-	public Auction getAuctionById(int auctionId) throws SQLException {
-		String sql = "SELECT a.*, " + "p.name AS product_name, " + "p.description AS product_description, "
-				+ "u.name AS seller_name " + "FROM auctions a " + "JOIN products p ON a.product_id = p.id "
-				+ "JOIN users u ON p.seller_id = u.id " + "WHERE a.id = ?";
 
-		try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
 
-			ps.setInt(1, auctionId);
+@Override
+public Auction getAuctionById(int auctionId) throws SQLException {
 
-			try (ResultSet rs = ps.executeQuery()) {
+    String sql = "SELECT a.*, "
+            + "p.name AS product_name, "
+            + "p.description AS product_description, "
+            + "u.name AS seller_name, "
+            + "winner.name AS winner_name "
+            + "FROM auctions a "
+            + "JOIN products p ON a.product_id = p.id "
+            + "JOIN users u ON p.seller_id = u.id "
+            + "LEFT JOIN users winner ON a.winner_id = winner.id "
+            + "WHERE a.id = ?";
 
-				if (rs.next()) {
+    try (Connection con = DBConnection.getConnection();
+         PreparedStatement ps = con.prepareStatement(sql)) {
 
-					Auction auction = new Auction();
+        ps.setInt(1, auctionId);
 
-					auction.setId(rs.getInt("id"));
-					auction.setProductId(rs.getInt("product_id"));
-					auction.setProductName(rs.getString("product_name"));
-					auction.setProductDescription(rs.getString("product_description"));
+        try (ResultSet rs = ps.executeQuery()) {
 
-					auction.setSellerName(rs.getString("seller_name"));
+            if (rs.next()) {
 
-					auction.setStartingPrice(rs.getBigDecimal("starting_price"));
+                Auction auction = new Auction();
 
-					auction.setCurrentPrice(rs.getBigDecimal("current_price"));
+                // Auction ID
+                auction.setId(rs.getInt("id"));
 
-					auction.setMinIncrement(rs.getBigDecimal("min_increment"));
+                // Product details
+                auction.setProductId(rs.getInt("product_id"));
+                auction.setProductName(rs.getString("product_name"));
+                auction.setProductDescription(
+                        rs.getString("product_description"));
 
-					auction.setStartTime(rs.getTimestamp("start_time").toLocalDateTime());
+                // Seller details
+                auction.setSellerName(rs.getString("seller_name"));
 
-					auction.setEndTime(rs.getTimestamp("end_time").toLocalDateTime());
+                // Auction prices
+                auction.setStartingPrice(
+                        rs.getBigDecimal("starting_price"));
 
-					auction.setStatus(rs.getString("status"));
+                auction.setCurrentPrice(
+                        rs.getBigDecimal("current_price"));
 
-					return auction;
-				}
-			}
+                auction.setMinIncrement(
+                        rs.getBigDecimal("min_increment"));
 
-		} catch (ClassNotFoundException e) {
+                // Auction timings
+                auction.setStartTime(
+                        rs.getTimestamp("start_time").toLocalDateTime());
 
-			throw new SQLException("MySQL JDBC driver not found", e);
-		}
+                auction.setEndTime(
+                        rs.getTimestamp("end_time").toLocalDateTime());
 
-		return null;
+                // Auction status
+                auction.setStatus(rs.getString("status"));
+
+                // Winner details
+                int winnerId = rs.getInt("winner_id");
+
+                if (!rs.wasNull()) {
+                    auction.setWinnerId(winnerId);
+                }
+
+                auction.setWinnerName(
+                        rs.getString("winner_name"));
+
+                auction.setWinningAmount(
+                        rs.getBigDecimal("winning_amount"));
+
+                return auction;
+            }
+        }
+    } catch (ClassNotFoundException e) {
+		
+		e.printStackTrace();
 	}
+
+    return null;
+}
+
 
 	@Override
 	public int updateCurrentPrice(int auctionId, BigDecimal newPrice, Connection con) throws SQLException {
@@ -262,5 +299,51 @@ public class AuctionDaoImpl implements AuctionDao {
 
 	        return ps.executeUpdate();
 	    }
+	}
+
+	@Override
+	public int saveAuctionWinner(int auctionId, int winnerId, BigDecimal winningAmount, Connection con)
+			throws SQLException {
+		String sql = "UPDATE auctions "
+	               + "SET winner_id = ?, winning_amount = ? "
+	               + "WHERE id = ? "
+	               + "AND status = 'ENDED' "
+	               + "AND end_time <= NOW() "
+	               + "AND winner_id IS NULL";
+
+	    try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+	        ps.setInt(1, winnerId);
+	        ps.setBigDecimal(2, winningAmount);
+	        ps.setInt(3, auctionId);
+
+	        return ps.executeUpdate();
+	    }
+	}
+
+	@Override
+	public List<Integer> getEndedAuctionsWithoutWinners() throws SQLException, ClassNotFoundException {
+		  List<Integer> auctionIds = new ArrayList<>();
+
+		    String sql = "SELECT a.id "
+		               + "FROM auctions a "
+		               + "WHERE a.status = 'ENDED' "
+		               + "AND a.end_time <= NOW() "
+		               + "AND a.winner_id IS NULL "
+		               + "AND EXISTS ("
+		               + "SELECT 1 FROM bids b "
+		               + "WHERE b.auction_id = a.id"
+		               + ")";
+
+		    try (Connection con = DBConnection.getConnection();
+		         PreparedStatement ps = con.prepareStatement(sql);
+		         ResultSet rs = ps.executeQuery()) {
+
+		        while (rs.next()) {
+		            auctionIds.add(rs.getInt("id"));
+		        }
+		    }
+
+		    return auctionIds;
 	}
 }

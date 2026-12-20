@@ -1,13 +1,11 @@
 
-<%@ page language="java"
-    contentType="text/html; charset=UTF-8"
+<%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8" %>
 <%@ page import="java.util.List" %>
-<%@ page import="com.bidsphere.model.Bid" %>
-<%@ page import="java.time.format.DateTimeFormatter" %>
-<%@ page import="com.bidsphere.model.Auction" %>
 <%@ page import="java.time.LocalDateTime" %>
 <%@ page import="java.time.format.DateTimeFormatter" %>
+<%@ page import="com.bidsphere.model.Auction" %>
+<%@ page import="com.bidsphere.model.Bid" %>
 
 <%!
     private String escapeHtml(String value) {
@@ -24,8 +22,7 @@
 %>
 
 <%
-    Auction auction =
-        (Auction) request.getAttribute("auction");
+    Auction auction = (Auction) request.getAttribute("auction");
 
     if (auction == null) {
         response.sendError(404, "Auction not found");
@@ -45,7 +42,20 @@
     }
 
     DateTimeFormatter formatter =
-        DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a");
+            DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a");
+
+    List<Bid> bidHistory =
+            (List<Bid>) request.getAttribute("bidHistory");
+
+    String bidError =
+            (String) session.getAttribute("bidError");
+
+    if (bidError != null) {
+        session.removeAttribute("bidError");
+    }
+
+    boolean bidSuccess =
+            "1".equals(request.getParameter("bidSuccess"));
 %>
 
 <!DOCTYPE html>
@@ -82,31 +92,33 @@
 
         <div class="card-body p-4">
 
-           
-<h4 class="mb-2">
-  <%= escapeHtml(auction.getProductName()) %>
-</h4>
+            <h4 class="mb-2">
+                <%= escapeHtml(auction.getProductName()) %>
+            </h4>
 
-<p class="text-muted">
-    Auction #<%= auction.getId() %>
-</p>
+            <p class="text-muted">
+                Auction #<%= auction.getId() %>
+            </p>
 
-<div class="mt-4">
+            <div class="mt-4">
 
-    <h5>Product Description</h5>
+                <h5>Product Description</h5>
 
-    <%= escapeHtml(
-        auction.getProductDescription() != null
-        ? auction.getProductDescription()
-        : "No description available"
-    ) %>
+                <p>
+                    <%= escapeHtml(
+                        auction.getProductDescription() != null
+                        ? auction.getProductDescription()
+                        : "No description available"
+                    ) %>
+                </p>
 
-    <h5>Seller Information</h5>
+                <h5>Seller Information</h5>
 
-    <%= escapeHtml(auction.getSellerName()) %>
+                <p>
+                    <%= escapeHtml(auction.getSellerName()) %>
+                </p>
 
-</div>
-           
+            </div>
 
             <hr>
 
@@ -174,162 +186,174 @@
 
             <hr>
 
-           <% if ("ACTIVE".equals(status)) { %>
-           
-           
-           
-<%
-    String bidError =
-        (String) session.getAttribute("bidError");
+            <% if ("ENDED".equals(status)) { %>
 
-    if (bidError != null) {
-        session.removeAttribute("bidError");
-    }
+                <div class="card mt-4 mb-4">
 
-    boolean bidSuccess =
-        "1".equals(request.getParameter("bidSuccess"));
-%>
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Auction Result</h5>
+                    </div>
 
-<% if (bidSuccess) { %>
+                    <div class="card-body">
 
-    <div class="alert alert-success">
-        Your bid was placed successfully!
-    </div>
+                        <% if (auction.getWinnerId() != null) { %>
 
-<% } %>
+                            <h5>
+                                Winner:
+                                <%= escapeHtml(auction.getWinnerName()) %>
+                            </h5>
 
-<% if (bidError != null) { %>
+                            <h5>
+                                Winning Amount:
+                                ₹<%= auction.getWinningAmount() %>
+                            </h5>
 
-    <div class="alert alert-danger">
-        <%= escapeHtml(bidError) %>
-    </div>
+                        <% } else { %>
 
-<% } %>
+                            <p class="text-muted mb-0">
+                                No winner has been declared for this auction.
+                            </p>
 
-<% if ("ACTIVE".equals(status)) { %>
+                        <% } %>
 
-    <h5 class="mb-3">Place Your Bid</h5>
+                    </div>
 
-    <form action="<%= request.getContextPath() %>/place-bid"
-          method="post">
+                </div>
 
-        <input type="hidden"
-               name="auctionId"
-               value="<%= auction.getId() %>">
+            <% } %>
 
-        <div class="mb-3">
+            <% if (bidSuccess) { %>
 
-            <label for="bidAmount" class="form-label">
-                Bid Amount (₹)
-            </label>
+                <div class="alert alert-success">
+                    Your bid was placed successfully!
+                </div>
 
-            <input type="number"
-                   class="form-control"
-                   id="bidAmount"
-                   name="bidAmount"
-                   step="0.01"
-                   min="<%= auction.getCurrentPrice()
-                                  .add(auction.getMinIncrement()) %>"
-                   required>
+            <% } %>
 
-            <div class="form-text">
-                Minimum bid:
-                ₹<%= auction.getCurrentPrice()
-                             .add(auction.getMinIncrement()) %>
-            </div>
+            <% if (bidError != null) { %>
+
+                <div class="alert alert-danger">
+                    <%= escapeHtml(bidError) %>
+                </div>
+
+            <% } %>
+
+            <% if ("ACTIVE".equals(status)) { %>
+
+                <h5 class="mb-3">Place Your Bid</h5>
+
+                <form action="<%= request.getContextPath() %>/place-bid"
+                      method="post">
+
+                    <input type="hidden"
+                           name="auctionId"
+                           value="<%= auction.getId() %>">
+
+                    <div class="mb-3">
+
+                        <label for="bidAmount" class="form-label">
+                            Bid Amount (₹)
+                        </label>
+
+                        <input type="number"
+                               class="form-control"
+                               id="bidAmount"
+                               name="bidAmount"
+                               step="0.01"
+                               min="<%= auction.getCurrentPrice()
+                                        .add(auction.getMinIncrement()) %>"
+                               required>
+
+                        <div class="form-text">
+                            Minimum bid:
+                            ₹<%= auction.getCurrentPrice()
+                                      .add(auction.getMinIncrement()) %>
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="btn btn-success">
+                        Place Bid
+                    </button>
+
+                </form>
+
+            <% } else if ("PENDING".equals(status)) { %>
+
+                <div class="alert alert-warning">
+                    This auction has not started yet.
+                </div>
+
+            <% } else { %>
+
+                <div class="alert alert-secondary">
+                    This auction has ended.
+                </div>
+
+            <% } %>
 
         </div>
 
-        <button type="submit" class="btn btn-success">
-            Place Bid
-        </button>
-
-    </form>
-
-<% } else if ("PENDING".equals(status)) { %>
-
-    <div class="alert alert-warning">
-        This auction has not started yet.
     </div>
 
-<% } else { %>
+    <hr class="my-4">
 
-    <div class="alert alert-secondary">
-        This auction has ended.
-    </div>
+    <h4 class="mb-3">Bid History</h4>
 
-<% } %>
-           
-        <% } %>   
-           
-         
+    <% if (bidHistory == null || bidHistory.isEmpty()) { %>
 
+        <div class="alert alert-info">
+            No bids have been placed for this auction yet.
         </div>
 
-    </div>
-    
-    
-<hr class="my-4">
+    <% } else { %>
 
-<h4 class="mb-3">Bid History</h4>
+        <div class="table-responsive">
 
-<%
-    List<Bid> bidHistory =
-        (List<Bid>) request.getAttribute("bidHistory");
+            <table class="table table-bordered table-striped">
 
-    DateTimeFormatter bidFormatter =
-        DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a");
-%>
-
-<% if (bidHistory == null || bidHistory.isEmpty()) { %>
-
-    <div class="alert alert-info">
-        No bids have been placed for this auction yet.
-    </div>
-
-<% } else { %>
-
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped">
-
-            <thead class="table-dark">
-                <tr>
-                    <th>Bid ID</th>
-                    <th>Bidder ID</th>
-                    <th>Bid Amount</th>
-                    <th>Bid Time</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                <% for (Bid bid : bidHistory) { %>
+                <thead class="table-dark">
 
                     <tr>
-                        <td><%= bid.getId() %></td>
-
-                        <td><%= bid.getBidderId() %></td>
-
-                        <td>
-                            ₹<%= bid.getBidAmount() %>
-                        </td>
-
-                        <td>
-                            <%= bid.getBidTime() == null
-                                ? "N/A"
-                                : bid.getBidTime().format(bidFormatter) %>
-                        </td>
+                        <th>Bid ID</th>
+                        <th>Bidder ID</th>
+                        <th>Bid Amount</th>
+                        <th>Bid Time</th>
                     </tr>
 
-                <% } %>
+                </thead>
 
-            </tbody>
+                <tbody>
 
-        </table>
-    </div>
+                    <% for (Bid bid : bidHistory) { %>
 
-<% } %>
-    
+                        <tr>
+
+                            <td><%= bid.getId() %></td>
+
+                            <td><%= bid.getBidderId() %></td>
+
+                            <td>
+                                ₹<%= bid.getBidAmount() %>
+                            </td>
+
+                            <td>
+                                <%= bid.getBidTime() == null
+                                    ? "N/A"
+                                    : bid.getBidTime().format(formatter) %>
+                            </td>
+
+                        </tr>
+
+                    <% } %>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    <% } %>
 
 </div>
 

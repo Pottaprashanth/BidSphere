@@ -35,6 +35,8 @@ create table if not exists auctions (
     start_time datetime not null,
     end_time datetime not null,
     status varchar(20) default 'PENDING',
+    winner_id INT NULL,
+    winning_amount DECIMAL(10,2) NULL,
     foreign key (product_id) references products(id)
 );
 

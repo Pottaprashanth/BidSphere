@@ -132,4 +132,83 @@ public class BidDaoImpl implements BidDao {
 	}
 		    return bids;
 }
+
+	@Override
+	public Bid getHighestBidByAuctionId(int auctionId) throws SQLException, ClassNotFoundException {
+		 String sql = "SELECT id, auction_id, bidder_id, "
+	               + "bid_amount, bid_time "
+	               + "FROM bids "
+	               + "WHERE auction_id = ? "
+	               + "ORDER BY bid_amount DESC, bid_time ASC, id ASC "
+	               + "LIMIT 1";
+
+	    try (Connection con = DBConnection.getConnection();
+	         PreparedStatement ps = con.prepareStatement(sql)) {
+
+	        ps.setInt(1, auctionId);
+
+	        try (ResultSet rs = ps.executeQuery()) {
+
+	            if (rs.next()) {
+
+	                Bid bid = new Bid();
+
+	                bid.setId(rs.getInt("id"));
+	                bid.setAuctionId(rs.getInt("auction_id"));
+	                bid.setBidderId(rs.getInt("bidder_id"));
+	                bid.setBidAmount(rs.getBigDecimal("bid_amount"));
+
+	                if (rs.getTimestamp("bid_time") != null) {
+	                    bid.setBidTime(
+	                        rs.getTimestamp("bid_time")
+	                          .toLocalDateTime()
+	                    );
+	                }
+
+	                return bid;
+	            }
+	        }
+	    }
+
+	    return null;
+	}
+
+	@Override
+	public Bid getHighestBidByAuctionId(int auctionId, Connection con) throws SQLException {
+	    String sql = "SELECT id, auction_id, bidder_id, "
+	               + "bid_amount, bid_time "
+	               + "FROM bids "
+	               + "WHERE auction_id = ? "
+	               + "ORDER BY bid_amount DESC, bid_time ASC, id ASC "
+	               + "LIMIT 1";
+
+	    try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+	        ps.setInt(1, auctionId);
+
+	        try (ResultSet rs = ps.executeQuery()) {
+
+	            if (rs.next()) {
+
+	                Bid bid = new Bid();
+
+	                bid.setId(rs.getInt("id"));
+	                bid.setAuctionId(rs.getInt("auction_id"));
+	                bid.setBidderId(rs.getInt("bidder_id"));
+	                bid.setBidAmount(
+	                        rs.getBigDecimal("bid_amount"));
+
+	                if (rs.getTimestamp("bid_time") != null) {
+	                    bid.setBidTime(
+	                        rs.getTimestamp("bid_time")
+	                          .toLocalDateTime());
+	                }
+
+	                return bid;
+	            }
+	        }
+	    }
+
+	    return null;
+	}
 }
