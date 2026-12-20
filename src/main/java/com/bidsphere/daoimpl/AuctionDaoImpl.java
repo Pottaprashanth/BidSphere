@@ -171,6 +171,67 @@ public class AuctionDaoImpl implements AuctionDao {
 
 		    return auctions;	
 	}
+
+	@Override
+	public Auction getAuctionById(int auctionId) throws SQLException {
+		String sql = "SELECT a.*, "
+		           + "p.name AS product_name, "
+		           + "p.description AS product_description, "
+		           + "u.name AS seller_name "
+		           + "FROM auctions a "
+		           + "JOIN products p ON a.product_id = p.id "
+		           + "JOIN users u ON p.seller_id = u.id "
+		           + "WHERE a.id = ?";
+
+	    try (Connection con = DBConnection.getConnection();
+	         PreparedStatement ps = con.prepareStatement(sql)) {
+
+	        ps.setInt(1, auctionId);
+
+	        try (ResultSet rs = ps.executeQuery()) {
+
+	            if (rs.next()) {
+
+	                Auction auction = new Auction();
+
+	                auction.setId(rs.getInt("id"));
+	                auction.setProductId(rs.getInt("product_id"));
+	                auction.setProductName(rs.getString("product_name"));
+	                auction.setProductDescription(
+	                        rs.getString("product_description"));
+
+	                auction.setSellerName(
+	                        rs.getString("seller_name"));
+
+	                auction.setStartingPrice(
+	                        rs.getBigDecimal("starting_price"));
+
+	                auction.setCurrentPrice(
+	                        rs.getBigDecimal("current_price"));
+
+	                auction.setMinIncrement(
+	                        rs.getBigDecimal("min_increment"));
+
+	                auction.setStartTime(
+	                        rs.getTimestamp("start_time").toLocalDateTime());
+
+	                auction.setEndTime(
+	                        rs.getTimestamp("end_time").toLocalDateTime());
+	                
+
+	                auction.setStatus(rs.getString("status"));
+
+	                return auction;
+	            }
+	        }
+
+	    } catch (ClassNotFoundException e) {
+
+	        throw new SQLException("MySQL JDBC driver not found", e);
+	    }
+
+	    return null;
+	}
     
     
 }

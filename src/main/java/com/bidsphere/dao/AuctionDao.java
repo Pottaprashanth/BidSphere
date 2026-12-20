@@ -13,5 +13,6 @@ public interface AuctionDao {
     List<Auction> getAuctionsBySellerId(int sellerId)
             throws SQLException;
     List<Auction> getAllAuctions() throws SQLException;
+    Auction getAuctionById(int auctionId) throws SQLException;
 
 }

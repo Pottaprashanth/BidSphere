@@ -117,10 +117,12 @@
 
                         <div class="card-footer bg-white">
 
-                            <button class="btn btn-primary w-100"
-                                    disabled>
-                                View Details (Coming Soon)
-                            </button>
+                            
+<a href="<%= request.getContextPath() %>/auction-details?id=<%= auction.getId() %>"
+   class="btn btn-primary w-100">
+    View Details
+</a>
+
 
                         </div>
 

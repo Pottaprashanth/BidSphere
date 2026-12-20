@@ -11,7 +11,8 @@ public class Auction {
 	private BigDecimal startingPrice;
 	private BigDecimal currentPrice;
 	private BigDecimal minIncrement;
-
+	private String productDescription;
+	private String sellerName;
 	private LocalDateTime startTime;
 	private LocalDateTime endTime;
 
@@ -90,6 +91,22 @@ public class Auction {
 
 	public void setProductName(String productName) {
 		this.productName = productName;
+	}
+
+	public String getProductDescription() {
+		return productDescription;
+	}
+
+	public void setProductDescription(String productDescription) {
+		this.productDescription = productDescription;
+	}
+
+	public String getSellerName() {
+		return sellerName;
+	}
+
+	public void setSellerName(String sellerName) {
+		this.sellerName = sellerName;
 	}
 
 }
