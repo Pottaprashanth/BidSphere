@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 import com.bidsphere.service.UserService;
-import jakarta.servlet.*;
+
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -14,46 +14,56 @@ import jakarta.servlet.http.HttpServletResponse;
 @WebServlet("/register")
 public class RegisterServlet extends HttpServlet {
 
-	private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-	private UserService service = new UserService();
+    private UserService service = new UserService();
 
-	@Override
-	protected void doPost(HttpServletRequest request, HttpServletResponse response)
-			throws ServletException, IOException {
+    @Override
+    protected void doPost(HttpServletRequest request,
+                          HttpServletResponse response)
+            throws ServletException, IOException {
 
-	
-		request.setCharacterEncoding("UTF-8");
+        request.setCharacterEncoding("UTF-8");
 
-		String name = request.getParameter("name");
-		String email = request.getParameter("email");
-		String password = request.getParameter("password");
-		String confirmPassword = request.getParameter("confirmPassword");
+        String name = request.getParameter("name");
+        String email = request.getParameter("email");
+        String password = request.getParameter("password");
+        String confirmPassword = request.getParameter("confirmPassword");
 
-		try {
+        try {
 
-			
-			String result = service.registerUser(name, email, password, confirmPassword);
+            String result = service.registerUser(
+                    name,
+                    email,
+                    password,
+                    confirmPassword
+            );
 
-			if ("SUCCESS".equals(result)) {
+            if ("SUCCESS".equals(result)) {
 
-				response.sendRedirect(request.getContextPath() + "/register.jsp?success=1");
+                response.sendRedirect(
+                        request.getContextPath()
+                        + "/login.jsp?registered=1"
+                );
 
-			} else {
+                return;
 
-				request.setAttribute("error", result);
-				request.setAttribute("name", name);
-				request.setAttribute("email", email);
+            } else {
 
-				request.getRequestDispatcher("/register.jsp").forward(request, response);
-			}
+                request.setAttribute("error", result);
+                request.setAttribute("name", name);
+                request.setAttribute("email", email);
 
-		} catch (SQLException e) {
+                request.getRequestDispatcher("/register.jsp")
+                       .forward(request, response);
 
-			throw new ServletException("Unable to complete registration", e);
-		} catch (ClassNotFoundException e) {
-			
-			e.printStackTrace();
-		}
-	}
+            }
+
+        } catch (SQLException | ClassNotFoundException e) {
+
+            throw new ServletException(
+                    "Unable to complete registration", e
+            );
+        }
+    }
 }

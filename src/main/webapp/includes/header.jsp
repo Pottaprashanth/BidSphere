@@ -1,3 +1,4 @@
+
 <header class="container-fluid custom-header">
 
     <div class="container">
@@ -16,35 +17,67 @@
                 <a href="${pageContext.request.contextPath}/index.jsp">
                     Home
                 </a>
-<a class="nav-link"
-   href="<%= request.getContextPath() %>/browse-auctions">
-    Browse Auctions
-</a>
-<a class="nav-link"
-   href="<%= request.getContextPath() %>/my-bids">
-    My Bids
-</a>
-                <a href="#auctions">Auctions</a>
 
-                <a href="#categories">Categories</a>
+                <a class="nav-link"
+                   href="${pageContext.request.contextPath}/browse-auctions">
+                    Browse Auctions
+                </a>
 
-                <a href="#how-it-works">How It Works</a>
+                <% if (session.getAttribute("userId") != null) { %>
+
+                    <a class="nav-link"
+                       href="${pageContext.request.contextPath}/my-bids">
+                        My Bids
+                    </a>
+
+                    <a class="nav-link"
+                       href="${pageContext.request.contextPath}/my-won-auctions">
+                        My Won Auctions
+                    </a>
+
+                <% } %>
+
+                <a href="${pageContext.request.contextPath}/index.jsp#auctions">
+                    Auctions
+                </a>
+
+                <a href="${pageContext.request.contextPath}/index.jsp#categories">
+                    Categories
+                </a>
+
+                <a href="${pageContext.request.contextPath}/index.jsp#how-it-works">
+                    How It Works
+                </a>
 
             </nav>
 
             <div class="d-flex gap-2">
 
-                  <a href="${pageContext.request.contextPath}/login.jsp"
-   class="btn header-login-btn">
-    Login
-</a>
+                <% if (session.getAttribute("userId") == null) { %>
 
-                <a href="${pageContext.request.contextPath}/register.jsp"
-   class="btn register-btn">
+                    <a href="${pageContext.request.contextPath}/login.jsp"
+                       class="btn header-login-btn">
+                        Login
+                    </a>
 
-    Register
+                    <a href="${pageContext.request.contextPath}/register.jsp"
+                       class="btn register-btn">
+                        Register
+                    </a>
 
-</a>
+                <% } else { %>
+
+                    <a href="${pageContext.request.contextPath}/dashboard.jsp"
+                       class="btn header-login-btn">
+                        Dashboard
+                    </a>
+
+                    <a href="${pageContext.request.contextPath}/logout"
+                       class="btn register-btn">
+                        Logout
+                    </a>
+
+                <% } %>
 
             </div>
 

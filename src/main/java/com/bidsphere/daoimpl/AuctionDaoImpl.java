@@ -346,4 +346,79 @@ public Auction getAuctionById(int auctionId) throws SQLException {
 
 		    return auctionIds;
 	}
+
+	@Override
+	public List<Auction> getWonAuctionsByUserId(int userId) throws SQLException, ClassNotFoundException {
+		 List<Auction> wonAuctions = new ArrayList<>();
+
+		    String sql = "SELECT a.id, a.product_id, "
+		               + "a.starting_price, a.current_price, "
+		               + "a.min_increment, a.start_time, "
+		               + "a.end_time, a.status, "
+		               + "a.winner_id, a.winning_amount, "
+		               + "p.name AS product_name, "
+		               + "p.description AS product_description, "
+		               + "u.name AS seller_name "
+		               + "FROM auctions a "
+		               + "JOIN products p ON a.product_id = p.id "
+		               + "JOIN users u ON p.seller_id = u.id "
+		               + "WHERE a.winner_id = ? "
+		               + "AND a.status = 'ENDED' "
+		               + "ORDER BY a.end_time DESC, a.id DESC";
+
+		    try (Connection con = DBConnection.getConnection();
+		         PreparedStatement ps = con.prepareStatement(sql)) {
+
+		        ps.setInt(1, userId);
+
+		        try (ResultSet rs = ps.executeQuery()) {
+
+		            while (rs.next()) {
+
+		                Auction auction = new Auction();
+
+		                auction.setId(rs.getInt("id"));
+		                auction.setProductId(rs.getInt("product_id"));
+
+		                auction.setProductName(
+		                        rs.getString("product_name"));
+
+		                auction.setProductDescription(
+		                        rs.getString("product_description"));
+
+		                auction.setSellerName(
+		                        rs.getString("seller_name"));
+
+		                auction.setStartingPrice(
+		                        rs.getBigDecimal("starting_price"));
+
+		                auction.setCurrentPrice(
+		                        rs.getBigDecimal("current_price"));
+
+		                auction.setMinIncrement(
+		                        rs.getBigDecimal("min_increment"));
+
+		                auction.setStartTime(
+		                        rs.getTimestamp("start_time")
+		                          .toLocalDateTime());
+
+		                auction.setEndTime(
+		                        rs.getTimestamp("end_time")
+		                          .toLocalDateTime());
+
+		                auction.setStatus(rs.getString("status"));
+
+		                auction.setWinnerId(
+		                        rs.getInt("winner_id"));
+
+		                auction.setWinningAmount(
+		                        rs.getBigDecimal("winning_amount"));
+
+		                wonAuctions.add(auction);
+		            }
+		        }
+		    }
+
+		    return wonAuctions;
+	}
 }

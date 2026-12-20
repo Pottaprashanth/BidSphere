@@ -135,6 +135,13 @@
        class="btn btn-outline-primary">
         View My Auctions
     </a>
+    
+    
+<a href="<%= request.getContextPath() %>/my-won-auctions"
+   class="btn btn-success">
+    My Won Auctions
+</a>
+    
 
 </div>
 
