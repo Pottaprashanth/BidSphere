@@ -11,10 +11,14 @@ import com.bidsphere.utility.DBConnection;
 
 public class UserDaoImpl implements UserDao {
 
-    @Override
-    public boolean registerUser(User u) throws SQLException, ClassNotFoundException {
+    // 1. Register User
 
-        String sql = "insert into users(name,email,password_hash) values(?,?,?)";
+    @Override
+    public boolean registerUser(User u)
+            throws SQLException, ClassNotFoundException {
+
+        String sql = "INSERT INTO users(name,email,password_hash) "
+                   + "VALUES(?,?,?)";
 
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -29,10 +33,13 @@ public class UserDaoImpl implements UserDao {
         }
     }
 
-    @Override
-    public boolean isEmailExists(String email) throws SQLException, ClassNotFoundException {
+    // 2. Check Email Exists
 
-        String sql = "select id from users where email=?";
+    @Override
+    public boolean isEmailExists(String email)
+            throws SQLException, ClassNotFoundException {
+
+        String sql = "SELECT id FROM users WHERE email = ?";
 
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -45,41 +52,134 @@ public class UserDaoImpl implements UserDao {
             }
         }
     }
-    
 
-@Override
-public User findByEmail(String email) throws SQLException {
+    // 3. Find User By Email
 
-    String sql = "SELECT id, name, email, password_hash, role, status "
-               + "FROM users WHERE email = ?";
+    @Override
+    public User findByEmail(String email) throws SQLException {
 
-    try (Connection con = DBConnection.getConnection();
-         PreparedStatement ps = con.prepareStatement(sql)) {
+        String sql = "SELECT id, name, email, password_hash, "
+                   + "role, status FROM users WHERE email = ?";
 
-        ps.setString(1, email);
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
-        try (ResultSet rs = ps.executeQuery()) {
+            ps.setString(1, email);
 
-            if (rs.next()) {
+            try (ResultSet rs = ps.executeQuery()) {
 
-                User user = new User();
+                if (rs.next()) {
 
-                user.setId(rs.getInt("id"));
-                user.setName(rs.getString("name"));
-                user.setEmail(rs.getString("email"));
-                user.setPasswordHash(rs.getString("password_hash"));
-                user.setRole(rs.getString("role"));
-                user.setStatus(rs.getString("status"));
+                    User user = new User();
 
-                return user;
+                    user.setId(rs.getInt("id"));
+                    user.setName(rs.getString("name"));
+                    user.setEmail(rs.getString("email"));
+                    user.setPasswordHash(
+                            rs.getString("password_hash"));
+                    user.setRole(rs.getString("role"));
+                    user.setStatus(rs.getString("status"));
+
+                    return user;
+                }
             }
+
+        } catch (ClassNotFoundException e) {
+
+            throw new SQLException(
+                    "MySQL JDBC driver not found", e);
         }
-    } catch (ClassNotFoundException e) {
-	
-		e.printStackTrace();
-	}
 
-    return null;
-}
+        return null;
+    }
 
+    // 4. Get User Profile By ID
+
+    @Override
+    public User getUserById(int userId) throws SQLException {
+
+        String sql = "SELECT id, name, email, role, status "
+                   + "FROM users WHERE id = ?";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, userId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+
+                    User user = new User();
+
+                    user.setId(rs.getInt("id"));
+                    user.setName(rs.getString("name"));
+                    user.setEmail(rs.getString("email"));
+                    user.setRole(rs.getString("role"));
+                    user.setStatus(rs.getString("status"));
+
+                    return user;
+                }
+            }
+
+        } catch (ClassNotFoundException e) {
+
+            throw new SQLException(
+                    "MySQL JDBC driver not found", e);
+        }
+
+        return null;
+    }
+
+    // 5. Check Duplicate Email During Profile Update
+
+    @Override
+    public boolean existsByEmailAndIdNot(String email,
+            int userId) throws SQLException {
+
+        String sql = "SELECT id FROM users "
+                   + "WHERE email = ? AND id <> ?";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, email);
+            ps.setInt(2, userId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                return rs.next();
+            }
+
+        } catch (ClassNotFoundException e) {
+
+            throw new SQLException(
+                    "MySQL JDBC driver not found", e);
+        }
+    }
+
+    // 6. Update User Profile
+
+    @Override
+    public int updateUserProfile(int userId, String name,
+            String email) throws SQLException {
+
+        String sql = "UPDATE users SET name = ?, email = ? "
+                   + "WHERE id = ?";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, name);
+            ps.setString(2, email);
+            ps.setInt(3, userId);
+
+            return ps.executeUpdate();
+
+        } catch (ClassNotFoundException e) {
+
+            throw new SQLException(
+                    "MySQL JDBC driver not found", e);
+        }
+    }
 }

@@ -10,4 +10,10 @@ public interface UserDao {
 	boolean isEmailExists(String email) throws SQLException, ClassNotFoundException;
 
 	User findByEmail(String email) throws SQLException;
+
+	User getUserById(int userId) throws SQLException;
+
+	boolean existsByEmailAndIdNot(String email, int userId) throws SQLException;
+
+	int updateUserProfile(int userId, String name, String email) throws SQLException;
 }
