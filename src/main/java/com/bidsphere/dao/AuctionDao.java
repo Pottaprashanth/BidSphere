@@ -34,6 +34,6 @@ public interface AuctionDao {
 
 	int cancelPendingAuction(int auctionId, int sellerId) throws SQLException;
 
-	List<Auction> searchAuctions(String keyword, String status, int categoryId) throws SQLException;
-
+	List<Auction> searchAuctions(String keyword, String status,
+	        int categoryId, String sortBy) throws SQLException;
 }

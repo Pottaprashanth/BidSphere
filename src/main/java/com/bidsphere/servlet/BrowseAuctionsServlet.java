@@ -35,6 +35,7 @@ public class BrowseAuctionsServlet extends HttpServlet {
         String keyword = request.getParameter("keyword");
         String status = request.getParameter("status");
         String category = request.getParameter("categoryId");
+        String sortBy = request.getParameter("sortBy");
 
         // Default keyword
         if (keyword == null) {
@@ -50,6 +51,16 @@ public class BrowseAuctionsServlet extends HttpServlet {
                   status.equals("ENDED"))) {
 
             status = "ALL";
+        }
+
+        // Default sorting
+        if (sortBy == null ||
+                !(sortBy.equals("NEWEST") ||
+                  sortBy.equals("OLDEST") ||
+                  sortBy.equals("PRICE_ASC") ||
+                  sortBy.equals("PRICE_DESC"))) {
+
+            sortBy = "NEWEST";
         }
 
         // Default category
@@ -73,10 +84,10 @@ public class BrowseAuctionsServlet extends HttpServlet {
 
         try {
 
-            // Fetch filtered auctions
+            // Fetch filtered and sorted auctions
             List<Auction> auctions =
                     auctionDao.searchAuctions(
-                            keyword, status, categoryId);
+                            keyword, status, categoryId, sortBy);
 
             // Fetch all categories
             List<Category> categories =
@@ -90,6 +101,9 @@ public class BrowseAuctionsServlet extends HttpServlet {
             request.setAttribute("keyword", keyword);
             request.setAttribute("status", status);
             request.setAttribute("categoryId", categoryId);
+
+            // Retain selected sorting option
+            request.setAttribute("sortBy", sortBy);
 
             // Forward to JSP
             request.getRequestDispatcher("/browse-auctions.jsp")

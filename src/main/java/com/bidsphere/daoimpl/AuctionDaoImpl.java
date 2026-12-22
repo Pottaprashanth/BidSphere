@@ -499,23 +499,41 @@ public class AuctionDaoImpl implements AuctionDao {
 	}
 
 
+
 @Override
 public List<Auction> searchAuctions(String keyword, String status,
-        int categoryId) throws SQLException {
+        int categoryId, String sortBy) throws SQLException {
 
     List<Auction> auctions = new ArrayList<>();
 
+    // Default sorting
+    String orderBy = "a.id DESC";
+
+    // Select sorting condition
+    if ("PRICE_ASC".equals(sortBy)) {
+
+        orderBy = "a.current_price ASC, a.id DESC";
+
+    } else if ("PRICE_DESC".equals(sortBy)) {
+
+        orderBy = "a.current_price DESC, a.id DESC";
+
+    } else if ("OLDEST".equals(sortBy)) {
+
+        orderBy = "a.id ASC";
+    }
+
     String sql = """
-        SELECT a.*, p.name AS product_name,
-               p.description AS product_description
-        FROM auctions a
-        JOIN products p ON a.product_id = p.id
-        WHERE p.name LIKE ?
-          AND (? = 'ALL' OR a.status = ?)
-          AND (? = 0 OR p.category_id = ?)
-          AND a.status <> 'CANCELLED'
-        ORDER BY a.id DESC
-        """;
+            SELECT a.*, p.name AS product_name,
+                   p.description AS product_description
+            FROM auctions a
+            JOIN products p ON a.product_id = p.id
+            WHERE p.name LIKE ?
+              AND (? = 'ALL' OR a.status = ?)
+              AND (? = 0 OR p.category_id = ?)
+              AND a.status <> 'CANCELLED'
+            ORDER BY
+            """ + orderBy;
 
     try (Connection con = DBConnection.getConnection();
          PreparedStatement ps = con.prepareStatement(sql)) {
@@ -552,10 +570,12 @@ public List<Auction> searchAuctions(String keyword, String status,
                         rs.getBigDecimal("min_increment"));
 
                 auction.setStartTime(
-                        rs.getTimestamp("start_time").toLocalDateTime());
+                        rs.getTimestamp("start_time")
+                          .toLocalDateTime());
 
                 auction.setEndTime(
-                        rs.getTimestamp("end_time").toLocalDateTime());
+                        rs.getTimestamp("end_time")
+                          .toLocalDateTime());
 
                 auction.setStatus(rs.getString("status"));
 
@@ -565,10 +585,12 @@ public List<Auction> searchAuctions(String keyword, String status,
 
     } catch (ClassNotFoundException e) {
 
-        throw new SQLException("MySQL JDBC driver not found", e);
+        throw new SQLException(
+                "MySQL JDBC driver not found", e);
     }
 
     return auctions;
 }
+
 
 }
