@@ -1,31 +1,38 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8"
-	pageEncoding="UTF-8"%>
+<%@ page language="java"
+    contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
 
 <%@ page import="com.bidsphere.model.User"%>
 
-<%!private String escapeHtml(String value) {
+<%!
+    private String escapeHtml(String value) {
 
-		if (value == null) {
-			return "";
-		}
+        if (value == null) {
+            return "";
+        }
 
-		return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
-				.replace("'", "&#39;");
-	}%>
+        return value.replace("&", "&amp;")
+                    .replace("<", "&lt;")
+                    .replace(">", "&gt;")
+                    .replace("\"", "&quot;")
+                    .replace("'", "&#39;");
+    }
+%>
 
 <%
-User user = (User) request.getAttribute("user");
+    User user = (User) request.getAttribute("user");
 
-if (user == null) {
+    if (user == null) {
 
-	response.sendRedirect(request.getContextPath() + "/profile");
+        response.sendRedirect(
+                request.getContextPath() + "/profile");
 
-	return;
-}
+        return;
+    }
 
-String error = (String) request.getAttribute("error");
+    String error = (String) request.getAttribute("error");
 
-String updated = request.getParameter("updated");
+    String updated = request.getParameter("updated");
 %>
 
 <!DOCTYPE html>
@@ -33,207 +40,268 @@ String updated = request.getParameter("updated");
 
 <head>
 
-<meta charset="UTF-8">
+    <meta charset="UTF-8">
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-<title>My Profile | BidSphere</title>
+    <title>My Profile | BidSphere</title>
 
-<link rel="stylesheet"
-	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 
-<link rel="stylesheet"
-	href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-<style>
-body {
-	background-color: #f4f6f9;
-}
+    <style>
 
-.profile-card {
-	max-width: 650px;
-	margin: auto;
-	border: none;
-	border-radius: 15px;
-}
+        body {
+            background-color: #f4f6f9;
+        }
 
-.profile-icon {
-	width: 90px;
-	height: 90px;
-	background-color: #0d6efd;
-	color: white;
-	border-radius: 50%;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	font-size: 45px;
-	margin: auto;
-}
-</style>
+        .profile-card {
+            max-width: 650px;
+            margin: auto;
+            border: none;
+            border-radius: 15px;
+        }
+
+        .profile-icon {
+            width: 90px;
+            height: 90px;
+            background-color: #0d6efd;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 45px;
+            margin: auto;
+        }
+
+    </style>
 
 </head>
 
 <body>
 
-	<div class="container py-5">
+    <div class="container py-5">
 
-		<div
-			class="d-flex flex-wrap gap-2
+        <!-- Page Heading -->
+
+        <div class="d-flex flex-wrap gap-2
                     justify-content-between
                     align-items-center mb-4">
 
-			<h2>My Profile</h2>
+            <h2>My Profile</h2>
 
-			<a href="<%=request.getContextPath()%>/dashboard.jsp"
-				class="btn btn-outline-secondary"> <i class="bi bi-arrow-left"></i>
-				Back to Dashboard
+            <a href="<%=request.getContextPath()%>/dashboard.jsp"
+               class="btn btn-outline-secondary">
 
-			</a>
+                <i class="bi bi-arrow-left"></i>
+                Back to Dashboard
 
-		</div>
+            </a>
 
-		<div class="card profile-card shadow-sm">
+        </div>
 
-			<div class="card-body p-4">
+        <div class="card profile-card shadow-sm">
 
-				<!-- Profile Information -->
+            <div class="card-body p-4">
 
-				<div class="text-center mb-4">
+                <!-- Profile Information -->
 
-					<div class="profile-icon">
+                <div class="text-center mb-4">
 
-						<i class="bi bi-person-fill"></i>
+                    <div class="profile-icon">
 
-					</div>
+                        <i class="bi bi-person-fill"></i>
 
-					<h3 class="mt-3">
+                    </div>
 
-						<%=escapeHtml(user.getName())%>
+                    <h3 class="mt-3">
 
-					</h3>
+                        <%=escapeHtml(user.getName())%>
 
-					<p class="text-muted">BidSphere Member</p>
+                    </h3>
 
-					<%
-					if ("ACTIVE".equals(user.getStatus())) {
-					%>
+                    <p class="text-muted">
+                        BidSphere Member
+                    </p>
 
-					<span class="badge bg-success"> ACTIVE </span>
+                    <% if ("ACTIVE".equals(user.getStatus())) { %>
 
-					<%
-					} else {
-					%>
+                        <span class="badge bg-success">
+                            ACTIVE
+                        </span>
 
-					<span class="badge bg-secondary"> <%=escapeHtml(user.getStatus())%>
+                    <% } else { %>
 
-					</span>
+                        <span class="badge bg-secondary">
 
-					<%
-					}
-					%>
+                            <%=escapeHtml(user.getStatus())%>
 
-				</div>
+                        </span>
 
-				<hr>
+                    <% } %>
 
-				<!-- Success Message -->
+                </div>
 
-				<%
-				if ("1".equals(updated) && error == null) {
-				%>
+                <hr>
 
-				<div class="alert alert-success">
+                <!-- Success Message -->
 
-					<i class="bi bi-check-circle-fill"></i> Profile updated
-					successfully!
+                <% if ("1".equals(updated) && error == null) { %>
 
-				</div>
+                    <div class="alert alert-success">
 
-				<%
-				}
-				%>
+                        <i class="bi bi-check-circle-fill"></i>
 
-				<!-- Error Message -->
+                        Profile updated successfully!
 
-				<%
-				if (error != null) {
-				%>
+                    </div>
 
-				<div class="alert alert-danger">
+                <% } %>
 
-					<%=escapeHtml(error)%>
+                <!-- Error Message -->
 
-				</div>
+                <% if (error != null) { %>
 
-				<%
-				}
-				%>
+                    <div class="alert alert-danger">
 
-				<!-- Profile Update Form -->
+                        <%=escapeHtml(error)%>
 
-				<form action="<%=request.getContextPath()%>/profile" method="post">
+                    </div>
 
-					<!-- Full Name -->
+                <% } %>
 
-					<div class="mb-3">
+                <!-- Profile Update Form -->
 
-						<label for="name" class="form-label"> Full Name </label> <input
-							type="text" id="name" name="name" class="form-control"
-							value="<%=escapeHtml(user.getName())%>" maxlength="100"
-							required>
+                <form action="<%=request.getContextPath()%>/profile"
+                      method="post">
 
-					</div>
+                    <!-- Full Name -->
 
-					<!-- Email Address -->
+                    <div class="mb-3">
 
-					<div class="mb-3">
+                        <label for="name" class="form-label">
+                            Full Name
+                        </label>
 
-						<label for="email" class="form-label"> Email Address </label> <input
-							type="email" id="email" name="email" class="form-control"
-							value="<%=escapeHtml(user.getEmail())%>" maxlength="150"
-							required>
+                        <input type="text"
+                               id="name"
+                               name="name"
+                               class="form-control"
+                               value="<%=escapeHtml(user.getName())%>"
+                               maxlength="100"
+                               required>
 
-					</div>
+                    </div>
 
-					<div class="row">
+                    <!-- Email Address -->
 
-						<!-- Account Role -->
+                    <div class="mb-3">
 
-						<div class="col-md-6 mb-3">
+                        <label for="email" class="form-label">
+                            Email Address
+                        </label>
 
-							<label class="form-label"> Account Role </label> <input
-								type="text" class="form-control"
-								value="<%=escapeHtml(user.getRole())%>" readonly>
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               class="form-control"
+                               value="<%=escapeHtml(user.getEmail())%>"
+                               maxlength="150"
+                               required>
 
-						</div>
+                    </div>
 
-						<!-- Account Status -->
+                    <div class="row">
 
-						<div class="col-md-6 mb-3">
+                        <!-- Account Role -->
 
-							<label class="form-label"> Account Status </label> <input
-								type="text" class="form-control"
-								value="<%=escapeHtml(user.getStatus())%>" readonly>
+                        <div class="col-md-6 mb-3">
 
-						</div>
+                            <label class="form-label">
+                                Account Role
+                            </label>
 
-					</div>
+                            <input type="text"
+                                   class="form-control"
+                                   value="<%=escapeHtml(user.getRole())%>"
+                                   readonly>
 
-					<!-- Submit Button -->
+                        </div>
 
-					<button type="submit" class="btn btn-primary w-100 mt-3">
+                        <!-- Account Status -->
 
-						<i class="bi bi-check-lg"></i> Save Changes
+                        <div class="col-md-6 mb-3">
 
-					</button>
+                            <label class="form-label">
+                                Account Status
+                            </label>
 
-				</form>
+                            <input type="text"
+                                   class="form-control"
+                                   value="<%=escapeHtml(user.getStatus())%>"
+                                   readonly>
 
-			</div>
+                        </div>
 
-		</div>
+                    </div>
 
-	</div>
+                    <!-- Submit Button -->
+
+                    <button type="submit"
+                            class="btn btn-primary w-100 mt-3">
+
+                        <i class="bi bi-check-lg"></i>
+
+                        Save Changes
+
+                    </button>
+
+                </form>
+
+                <!-- Account Security Section -->
+
+                <hr class="my-4">
+
+                <div class="d-flex flex-wrap gap-3
+                            justify-content-between
+                            align-items-center">
+
+                    <div>
+
+                        <h5>
+                            <i class="bi bi-shield-lock"></i>
+                            Account Security
+                        </h5>
+
+                        <p class="text-muted mb-0">
+
+                            Manage your account password.
+
+                        </p>
+
+                    </div>
+
+                    <a href="<%=request.getContextPath()%>/change-password"
+                       class="btn btn-outline-primary">
+
+                        <i class="bi bi-key-fill"></i>
+
+                        Change Password
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
 
 </body>
 

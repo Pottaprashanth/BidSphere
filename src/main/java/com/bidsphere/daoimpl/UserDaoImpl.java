@@ -182,4 +182,49 @@ public class UserDaoImpl implements UserDao {
                     "MySQL JDBC driver not found", e);
         }
     }
+
+	@Override
+	public String getPasswordHashByUserId(int userId) throws SQLException {
+		 String sql = "SELECT password_hash FROM users WHERE id = ?";
+
+		    try (Connection con = DBConnection.getConnection();
+		         PreparedStatement ps = con.prepareStatement(sql)) {
+
+		        ps.setInt(1, userId);
+
+		        try (ResultSet rs = ps.executeQuery()) {
+
+		            if (rs.next()) {
+
+		                return rs.getString("password_hash");
+		            }
+		        }
+
+		    } catch (ClassNotFoundException e) {
+
+		        throw new SQLException("MySQL JDBC driver not found", e);
+		    }
+
+		    return null;
+	}
+
+	@Override
+	public int updatePassword(int userId, String oldPasswordHash, String newPasswordHash) throws SQLException {
+	    String sql = "UPDATE users SET password_hash = ? "
+	               + "WHERE id = ? AND BINARY password_hash = ?";
+
+	    try (Connection con = DBConnection.getConnection();
+	         PreparedStatement ps = con.prepareStatement(sql)) {
+
+	        ps.setString(1, newPasswordHash);
+	        ps.setInt(2, userId);
+	        ps.setString(3, oldPasswordHash);
+
+	        return ps.executeUpdate();
+
+	    } catch (ClassNotFoundException e) {
+
+	        throw new SQLException("MySQL JDBC driver not found", e);
+	    }
+	}
 }

@@ -22,8 +22,10 @@ public class LoginServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request,
-                          HttpServletResponse response)
+            HttpServletResponse response)
             throws ServletException, IOException {
+
+        request.setCharacterEncoding("UTF-8");
 
         String email = request.getParameter("email");
         String password = request.getParameter("password");
@@ -48,18 +50,16 @@ public class LoginServlet extends HttpServlet {
                 session.setAttribute("userName", user.getName());
                 session.setAttribute("userRole", user.getRole());
 
-                // Session expires after 30 minutes of inactivity
+                // Session timeout: 30 minutes
                 session.setMaxInactiveInterval(30 * 60);
 
                 response.sendRedirect(
-                    request.getContextPath() + "/dashboard.jsp"
-                );
+                        request.getContextPath() + "/dashboard.jsp");
 
             } else {
 
                 request.setAttribute(
-                    "error", "Invalid email or password"
-                );
+                        "error", "Invalid email or password");
 
                 request.getRequestDispatcher("/login.jsp")
                        .forward(request, response);
@@ -68,8 +68,7 @@ public class LoginServlet extends HttpServlet {
         } catch (SQLException e) {
 
             throw new ServletException(
-                "Database error during login", e
-            );
+                    "Database error during login", e);
         }
     }
 }

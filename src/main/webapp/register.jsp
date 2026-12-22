@@ -2,8 +2,31 @@
     contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 
+<%!
+    private String escapeHtml(String value) {
+
+        if (value == null) {
+            return "";
+        }
+
+        return value.replace("&", "&amp;")
+                    .replace("<", "&lt;")
+                    .replace(">", "&gt;")
+                    .replace("\"", "&quot;")
+                    .replace("'", "&#39;");
+    }
+%>
+
+<%
+    String error = (String) request.getAttribute("error");
+
+    String name = (String) request.getAttribute("name");
+
+    String email = (String) request.getAttribute("email");
+%>
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
 
@@ -45,6 +68,20 @@
                             Join BidSphere and start bidding.
                         </p>
 
+                        <!-- Registration Error Message -->
+
+                        <% if (error != null) { %>
+
+                            <div class="alert alert-danger" role="alert">
+
+                                <%=escapeHtml(error)%>
+
+                            </div>
+
+                        <% } %>
+
+                        <!-- Registration Form -->
+
                         <form action="${pageContext.request.contextPath}/register"
                               method="post">
 
@@ -60,8 +97,10 @@
                                        class="form-control"
                                        id="name"
                                        name="name"
+                                       value="<%=escapeHtml(name)%>"
                                        placeholder="Enter your full name"
                                        maxlength="100"
+                                       autocomplete="name"
                                        required>
 
                             </div>
@@ -78,8 +117,10 @@
                                        class="form-control"
                                        id="email"
                                        name="email"
+                                       value="<%=escapeHtml(email)%>"
                                        placeholder="Enter your email"
                                        maxlength="150"
+                                       autocomplete="email"
                                        required>
 
                             </div>

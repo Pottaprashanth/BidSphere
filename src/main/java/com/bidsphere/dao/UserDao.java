@@ -16,4 +16,8 @@ public interface UserDao {
 	boolean existsByEmailAndIdNot(String email, int userId) throws SQLException;
 
 	int updateUserProfile(int userId, String name, String email) throws SQLException;
+
+	String getPasswordHashByUserId(int userId) throws SQLException;
+
+	int updatePassword(int userId, String oldPasswordHash, String newPasswordHash) throws SQLException;
 }
