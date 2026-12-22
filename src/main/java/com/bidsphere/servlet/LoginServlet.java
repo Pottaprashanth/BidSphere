@@ -36,7 +36,8 @@ public class LoginServlet extends HttpServlet {
 
             if (user != null) {
 
-                // Invalidate old session, if present
+                // Invalidate old session
+
                 HttpSession oldSession = request.getSession(false);
 
                 if (oldSession != null) {
@@ -44,17 +45,29 @@ public class LoginServlet extends HttpServlet {
                 }
 
                 // Create new session
+
                 HttpSession session = request.getSession();
 
                 session.setAttribute("userId", user.getId());
                 session.setAttribute("userName", user.getName());
                 session.setAttribute("userRole", user.getRole());
 
-                // Session timeout: 30 minutes
                 session.setMaxInactiveInterval(30 * 60);
 
-                response.sendRedirect(
-                        request.getContextPath() + "/dashboard.jsp");
+                // Role-based redirection
+
+                if ("ADMIN".equals(user.getRole())) {
+
+                    response.sendRedirect(
+                            request.getContextPath()
+                            + "/admin-dashboard");
+
+                } else {
+
+                    response.sendRedirect(
+                            request.getContextPath()
+                            + "/dashboard.jsp");
+                }
 
             } else {
 
