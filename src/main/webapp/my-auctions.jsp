@@ -55,6 +55,12 @@
             Auction updated successfully!
         </div>
     <% } %>
+    
+    <% if ("1".equals(request.getParameter("cancelled"))) { %>
+    <div class="alert alert-success">
+        Auction cancelled successfully!
+    </div>
+<% } %>
 
     <div class="card shadow-sm">
 
@@ -144,14 +150,34 @@
                                             LocalDateTime.now());
                                 %>
 
-                                <% if (canEdit) { %>
+                              
+<% if (canEdit) { %>
 
-                                    <a href="<%= request.getContextPath() %>/edit-auction?id=<%= auction.getId() %>"
-                                       class="btn btn-sm btn-warning mb-1">
-                                        Edit
-                                    </a>
+    <!-- Edit Auction Button -->
+    <a href="<%= request.getContextPath() %>/edit-auction?id=<%= auction.getId() %>"
+       class="btn btn-sm btn-warning mb-1">
+        Edit
+    </a>
 
-                                <% } %>
+    <!-- Cancel Auction Form -->
+    <form action="<%= request.getContextPath() %>/cancel-auction"
+          method="post"
+          class="d-inline"
+          onsubmit="return confirm('Are you sure you want to cancel this auction?');">
+
+        <input type="hidden"
+               name="auctionId"
+               value="<%= auction.getId() %>">
+
+        <button type="submit"
+                class="btn btn-sm btn-danger mb-1">
+            Cancel
+        </button>
+
+    </form>
+
+<% } %>
+
 
                             </td>
 

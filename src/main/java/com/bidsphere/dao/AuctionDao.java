@@ -31,4 +31,9 @@ public interface AuctionDao {
 
 	int updatePendingAuction(int auctionId, int sellerId, BigDecimal startingPrice, BigDecimal minIncrement,
 			java.time.LocalDateTime startTime, java.time.LocalDateTime endTime) throws SQLException;
+
+	int cancelPendingAuction(int auctionId, int sellerId) throws SQLException;
+
+	List<Auction> searchAuctions(String keyword, String status) throws SQLException;
+
 }

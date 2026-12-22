@@ -89,7 +89,7 @@
                     <p class="text-secondary">
                         Electronics
                     </p>
-
+`
                     <p class="mb-1">Current Bid</p>
 
                     <h2 class="bid-price">₹45,000</h2>

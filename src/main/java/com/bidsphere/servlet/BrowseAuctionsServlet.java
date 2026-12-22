@@ -26,14 +26,37 @@ public class BrowseAuctionsServlet extends HttpServlet {
             HttpServletResponse response)
             throws ServletException, IOException {
 
+        // Get search and filter values
+        String keyword = request.getParameter("keyword");
+        String status = request.getParameter("status");
+
+        // Default keyword
+        if (keyword == null) {
+            keyword = "";
+        }
+
+        keyword = keyword.trim();
+
+        // Default status and validation
+        if (status == null ||
+                !(status.equals("ACTIVE") ||
+                  status.equals("PENDING") ||
+                  status.equals("ENDED"))) {
+            status = "ALL";
+        }
+
         try {
 
-            // Fetch auctions from all sellers
+            // Fetch matching auctions
             List<Auction> auctions =
-                    auctionDao.getAllAuctions();
+                    auctionDao.searchAuctions(keyword, status);
 
             // Send auction list to JSP
             request.setAttribute("auctions", auctions);
+
+            // Send search and filter values to JSP
+            request.setAttribute("keyword", keyword);
+            request.setAttribute("status", status);
 
             // Display Browse Auctions page
             request.getRequestDispatcher("/browse-auctions.jsp")
