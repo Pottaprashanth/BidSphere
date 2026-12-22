@@ -498,65 +498,77 @@ public class AuctionDaoImpl implements AuctionDao {
 			    }
 	}
 
-	@Override
-	public List<Auction> searchAuctions(String keyword, String status) throws SQLException {
-		
-		   List<Auction> auctions = new ArrayList<>();
 
-		    String sql = """
-		        SELECT a.*, p.name AS product_name,
-		               p.description AS product_description
-		        FROM auctions a
-		        JOIN products p ON a.product_id = p.id
-		        WHERE p.name LIKE ?
-		          AND (? = 'ALL' OR a.status = ?)
-		          AND a.status <> 'CANCELLED'
-		        ORDER BY a.id DESC
-		        """;
+@Override
+public List<Auction> searchAuctions(String keyword, String status,
+        int categoryId) throws SQLException {
 
-		    try (Connection con = DBConnection.getConnection();
-		         PreparedStatement ps = con.prepareStatement(sql)) {
+    List<Auction> auctions = new ArrayList<>();
 
-		        ps.setString(1, "%" + keyword + "%");
-		        ps.setString(2, status);
-		        ps.setString(3, status);
+    String sql = """
+        SELECT a.*, p.name AS product_name,
+               p.description AS product_description
+        FROM auctions a
+        JOIN products p ON a.product_id = p.id
+        WHERE p.name LIKE ?
+          AND (? = 'ALL' OR a.status = ?)
+          AND (? = 0 OR p.category_id = ?)
+          AND a.status <> 'CANCELLED'
+        ORDER BY a.id DESC
+        """;
 
-		        ResultSet rs = ps.executeQuery();
+    try (Connection con = DBConnection.getConnection();
+         PreparedStatement ps = con.prepareStatement(sql)) {
 
-		        while (rs.next()) {
+        ps.setString(1, "%" + keyword + "%");
+        ps.setString(2, status);
+        ps.setString(3, status);
+        ps.setInt(4, categoryId);
+        ps.setInt(5, categoryId);
 
-		            Auction auction = new Auction();
+        try (ResultSet rs = ps.executeQuery()) {
 
-		            auction.setId(rs.getInt("id"));
-		            auction.setProductId(rs.getInt("product_id"));
-		            auction.setProductName(rs.getString("product_name"));
-		            auction.setProductDescription(
-		                    rs.getString("product_description"));
+            while (rs.next()) {
 
-		            auction.setStartingPrice(
-		                    rs.getBigDecimal("starting_price"));
+                Auction auction = new Auction();
 
-		            auction.setCurrentPrice(
-		                    rs.getBigDecimal("current_price"));
+                auction.setId(rs.getInt("id"));
 
-		            auction.setMinIncrement(
-		                    rs.getBigDecimal("min_increment"));
+                auction.setProductId(rs.getInt("product_id"));
 
-		            auction.setStartTime(
-		                    rs.getTimestamp("start_time").toLocalDateTime());
+                auction.setProductName(
+                        rs.getString("product_name"));
 
-		            auction.setEndTime(
-		                    rs.getTimestamp("end_time").toLocalDateTime());
+                auction.setProductDescription(
+                        rs.getString("product_description"));
 
-		            auction.setStatus(rs.getString("status"));
+                auction.setStartingPrice(
+                        rs.getBigDecimal("starting_price"));
 
-		            auctions.add(auction);
-		        }
+                auction.setCurrentPrice(
+                        rs.getBigDecimal("current_price"));
 
-		    } catch (ClassNotFoundException e) {
-		        throw new SQLException("MySQL JDBC driver not found", e);
-		    }
+                auction.setMinIncrement(
+                        rs.getBigDecimal("min_increment"));
 
-		    return auctions;
-	}
+                auction.setStartTime(
+                        rs.getTimestamp("start_time").toLocalDateTime());
+
+                auction.setEndTime(
+                        rs.getTimestamp("end_time").toLocalDateTime());
+
+                auction.setStatus(rs.getString("status"));
+
+                auctions.add(auction);
+            }
+        }
+
+    } catch (ClassNotFoundException e) {
+
+        throw new SQLException("MySQL JDBC driver not found", e);
+    }
+
+    return auctions;
+}
+
 }

@@ -4,6 +4,7 @@
 
 <%@ page import="java.util.List" %>
 <%@ page import="com.bidsphere.model.Auction" %>
+<%@ page import="com.bidsphere.model.Category" %>
 
 <%!
     // Escape HTML to prevent XSS
@@ -25,8 +26,15 @@
     List<Auction> auctions =
         (List<Auction>) request.getAttribute("auctions");
 
+    List<Category> categories =
+        (List<Category>) request.getAttribute("categories");
+
     String keyword = (String) request.getAttribute("keyword");
+
     String status = (String) request.getAttribute("status");
+
+    Integer categoryId =
+        (Integer) request.getAttribute("categoryId");
 
     if (keyword == null) {
         keyword = "";
@@ -34,6 +42,10 @@
 
     if (status == null) {
         status = "ALL";
+    }
+
+    if (categoryId == null) {
+        categoryId = 0;
     }
 %>
 
@@ -67,7 +79,9 @@
 
         <a href="<%= request.getContextPath() %>/"
            class="btn btn-outline-secondary">
+
             Home
+
         </a>
 
     </div>
@@ -83,12 +97,11 @@
 
                 <div class="row g-3 align-items-end">
 
-                    <!-- Search Input -->
+                    <!-- Search Product -->
 
-                    <div class="col-12 col-md-5">
+                    <div class="col-12 col-md-4">
 
-                        <label class="form-label"
-                               for="keyword">
+                        <label class="form-label" for="keyword">
                             Search Product
                         </label>
 
@@ -96,18 +109,17 @@
                                id="keyword"
                                name="keyword"
                                class="form-control"
-                               placeholder="Search laptop, bike, mobile..."
+                               placeholder="Search product..."
                                value="<%= escapeHtml(keyword) %>">
 
                     </div>
 
-                    <!-- Status Filter -->
+                    <!-- Auction Status -->
 
-                    <div class="col-12 col-md-3">
+                    <div class="col-6 col-md-2">
 
-                        <label class="form-label"
-                               for="status">
-                            Auction Status
+                        <label class="form-label" for="status">
+                            Status
                         </label>
 
                         <select id="status"
@@ -142,13 +154,52 @@
 
                     </div>
 
+                    <!-- Dynamic Category Dropdown -->
+
+                    <div class="col-6 col-md-2">
+
+                        <label class="form-label" for="categoryId">
+                            Category
+                        </label>
+
+                        <select id="categoryId"
+                                name="categoryId"
+                                class="form-select">
+
+                            <option value="0"
+                                <%= categoryId == 0
+                                    ? "selected" : "" %>>
+                                All Categories
+                            </option>
+
+                            <% if (categories != null) { %>
+
+                                <% for (Category category : categories) { %>
+
+                                    <option value="<%= category.getId() %>"
+                                        <%= category.getId() == categoryId
+                                            ? "selected" : "" %>>
+
+                                       <%= escapeHtml(category.getCategoryName()) %>
+                                    </option>
+
+                                <% } %>
+
+                            <% } %>
+
+                        </select>
+
+                    </div>
+
                     <!-- Search Button -->
 
                     <div class="col-6 col-md-2">
 
                         <button type="submit"
                                 class="btn btn-primary w-100">
+
                             Search
+
                         </button>
 
                     </div>
@@ -159,7 +210,9 @@
 
                         <a href="<%= request.getContextPath() %>/browse-auctions"
                            class="btn btn-outline-secondary w-100">
+
                             Reset
+
                         </a>
 
                     </div>
@@ -260,14 +313,18 @@
                                         auction.getStatus())) { %>
 
                                     <span class="badge bg-success">
+
                                         ACTIVE
+
                                     </span>
 
                                 <% } else if ("PENDING".equalsIgnoreCase(
                                         auction.getStatus())) { %>
 
                                     <span class="badge bg-warning text-dark">
+
                                         PENDING
+
                                     </span>
 
                                 <% } else { %>
@@ -314,7 +371,8 @@
                     <h5>No Auctions Found</h5>
 
                     <p>
-                        Try a different product name or status.
+                        Try a different product name,
+                        status or category.
                     </p>
 
                     <a href="<%= request.getContextPath() %>/browse-auctions"

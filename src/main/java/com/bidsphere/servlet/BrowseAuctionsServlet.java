@@ -5,8 +5,11 @@ import java.sql.SQLException;
 import java.util.List;
 
 import com.bidsphere.dao.AuctionDao;
+import com.bidsphere.dao.CategoryDao;
 import com.bidsphere.daoimpl.AuctionDaoImpl;
+import com.bidsphere.daoimpl.CategoryDaoImpl;
 import com.bidsphere.model.Auction;
+import com.bidsphere.model.Category;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -21,14 +24,17 @@ public class BrowseAuctionsServlet extends HttpServlet {
 
     private AuctionDao auctionDao = new AuctionDaoImpl();
 
+    private CategoryDao categoryDao = new CategoryDaoImpl();
+
     @Override
     protected void doGet(HttpServletRequest request,
             HttpServletResponse response)
             throws ServletException, IOException {
 
-        // Get search and filter values
+        // Get search parameters
         String keyword = request.getParameter("keyword");
         String status = request.getParameter("status");
+        String category = request.getParameter("categoryId");
 
         // Default keyword
         if (keyword == null) {
@@ -37,28 +43,55 @@ public class BrowseAuctionsServlet extends HttpServlet {
 
         keyword = keyword.trim();
 
-        // Default status and validation
+        // Default status
         if (status == null ||
                 !(status.equals("ACTIVE") ||
                   status.equals("PENDING") ||
                   status.equals("ENDED"))) {
+
             status = "ALL";
+        }
+
+        // Default category
+        int categoryId = 0;
+
+        if (category != null && !category.isBlank()) {
+
+            try {
+
+                categoryId = Integer.parseInt(category);
+
+                if (categoryId < 0) {
+                    categoryId = 0;
+                }
+
+            } catch (NumberFormatException e) {
+
+                categoryId = 0;
+            }
         }
 
         try {
 
-            // Fetch matching auctions
+            // Fetch filtered auctions
             List<Auction> auctions =
-                    auctionDao.searchAuctions(keyword, status);
+                    auctionDao.searchAuctions(
+                            keyword, status, categoryId);
 
-            // Send auction list to JSP
+            // Fetch all categories
+            List<Category> categories =
+                    categoryDao.getAllCategories();
+
+            // Send data to JSP
             request.setAttribute("auctions", auctions);
+            request.setAttribute("categories", categories);
 
-            // Send search and filter values to JSP
+            // Retain selected filter values
             request.setAttribute("keyword", keyword);
             request.setAttribute("status", status);
+            request.setAttribute("categoryId", categoryId);
 
-            // Display Browse Auctions page
+            // Forward to JSP
             request.getRequestDispatcher("/browse-auctions.jsp")
                     .forward(request, response);
 
